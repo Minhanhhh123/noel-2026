@@ -529,7 +529,7 @@
      8. GREETING & RECIPIENT CUSTOMIZER MODAL
      ======================================================================== */
   function syncHeroRecipient() {
-    heroRecipientEl.textContent = `To: ${currentGreeting.recipient}`;
+    heroRecipientEl.textContent = currentGreeting.recipient;
   }
 
   function openEditModal() {
