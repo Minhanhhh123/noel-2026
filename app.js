@@ -68,7 +68,6 @@
      2. DOM REFERENCES
      ======================================================================== */
   const sceneEl = document.getElementById("scene");
-  const codeLinesEl = document.getElementById("codeLines");
   const heroGreetingEl = document.getElementById("heroGreeting");
   const heroRecipientEl = document.getElementById("heroRecipient");
   const fallingPhotosLayer = document.getElementById("fallingPhotosLayer");
@@ -112,80 +111,7 @@
   const resetWishBtn = document.getElementById("resetWishBtn");
 
   /* ========================================================================
-     3. LIVE-TYPED `✦ noel.js` CODE PANEL (synchronized with entrance stages)
-     ======================================================================== */
-  let codeTypeTimers = [];
-
-  function getCodeScript() {
-    return [
-      { ln: 1, text: "// Christmas Eve", comment: true, atMs: 120 },
-      { ln: 2, text: "const tree = new Pine();", atMs: 520 },
-      { ln: 3, text: "", atMs: 920 },
-      { ln: 4, text: "const light = gift.open();", atMs: 1050 },
-      { ln: 5, text: "await light.spiral();", atMs: 1800 },
-      { ln: 6, text: "const dust = light.scatter();", atMs: 2550 },
-      { ln: 7, text: "await dust.gather();", atMs: 3650 },
-      { ln: 8, text: "", atMs: 4450 },
-      { ln: 9, text: "tree.formFrom(dust);", atMs: 4750 },
-      { ln: 10, text: "", atMs: 7200 },
-      { ln: 11, text: "await dust.trace(ribbon);", atMs: 7650 },
-      { ln: 12, text: "tree.tip = heart(dust);", atMs: 10600 },
-      { ln: 13, text: 'write("Merry Christmas");', atMs: 11850 },
-      { ln: 14, text: `send("${currentGreeting.recipient}");`, atMs: 12450 },
-    ];
-  }
-
-  function clearCodeTimers() {
-    codeTypeTimers.forEach((id) => clearTimeout(id));
-    codeTypeTimers = [];
-  }
-
-  function startCodeTyping() {
-    clearCodeTimers();
-    codeLinesEl.innerHTML = "";
-    const script = getCodeScript();
-
-    let activeCursor = null;
-
-    script.forEach((entry) => {
-      const tid = window.setTimeout(() => {
-        if (activeCursor) activeCursor.remove();
-
-        const row = document.createElement("div");
-        row.className = "code-line";
-
-        const lnSpan = document.createElement("span");
-        lnSpan.className = "code-ln";
-        lnSpan.textContent = String(entry.ln);
-
-        const textSpan = document.createElement("span");
-        textSpan.className = entry.comment ? "code-text is-comment" : "code-text";
-
-        const cursor = document.createElement("span");
-        cursor.className = "code-cursor";
-        activeCursor = cursor;
-
-        row.appendChild(lnSpan);
-        row.appendChild(textSpan);
-        row.appendChild(cursor);
-        codeLinesEl.appendChild(row);
-
-        const chars = Array.from(entry.text);
-        if (chars.length === 0) return;
-
-        chars.forEach((ch, ci) => {
-          const cid = window.setTimeout(() => {
-            textSpan.textContent += ch;
-          }, ci * 28);
-          codeTypeTimers.push(cid);
-        });
-      }, entry.atMs);
-      codeTypeTimers.push(tid);
-    });
-  }
-
-  /* ========================================================================
-     4. RANDOMLY FALLING USER PHOTOS FROM HIGH ABOVE
+     3. RANDOMLY FALLING USER PHOTOS FROM HIGH ABOVE
      All 4 user photos drift down randomly across the starry sky & loop gently
      ======================================================================== */
   const fallingPhotos = [];
@@ -241,14 +167,14 @@
       el,
       photoIdx,
       baseX: pickRandomFallX(vw),
-      y: -150 - Math.random() * 260,
-      speedY: 42 + Math.random() * 34, // Gentle dreamy fall (px/sec)
+      y: -120 - Math.random() * 180,
+      speedY: 74 + Math.random() * 52, // Lively, smooth dreamy fall (px/sec)
       swayAmp: 16 + Math.random() * 26,
-      swaySpeed: 0.7 + Math.random() * 0.75,
+      swaySpeed: 0.8 + Math.random() * 0.8,
       swayPhase: Math.random() * Math.PI * 2,
       baseRot: (Math.random() - 0.5) * 26,
       rotAmp: 4 + Math.random() * 6,
-      scale: 0.84 + Math.random() * 0.24,
+      scale: 0.78 + Math.random() * 0.28,
       delayUntil: performance.now() + staggerDelayMs,
       oneShot: extraBurst,
       hovered: false,
@@ -268,22 +194,22 @@
   function resetFallingPhotoToTop(item) {
     const vw = window.innerWidth;
     item.baseX = pickRandomFallX(vw);
-    item.y = -150 - Math.random() * 180;
-    item.speedY = 42 + Math.random() * 34;
+    item.y = -115 - Math.random() * 130;
+    item.speedY = 74 + Math.random() * 52;
     item.swayAmp = 16 + Math.random() * 26;
     item.swayPhase = Math.random() * Math.PI * 2;
     item.baseRot = (Math.random() - 0.5) * 26;
-    item.scale = 0.84 + Math.random() * 0.24;
+    item.scale = 0.78 + Math.random() * 0.28;
   }
 
   function startPhotoShower() {
     fallingActive = true;
     if (fallingPhotos.length > 0) return;
 
-    // 2 gentle waves of all 4 user photos (8 drifting photo cards total) staggered randomly from high above
-    const order = [0, 1, 2, 3, 2, 0, 3, 1];
+    // 4 abundant waves of all 4 user photos (16 falling cards total) staggered smoothly from above
+    const order = [0, 1, 2, 3, 1, 3, 0, 2, 2, 0, 3, 1, 3, 2, 1, 0];
     order.forEach((photoIdx, i) => {
-      createFallingPhoto(photoIdx, i * 1150, false);
+      createFallingPhoto(photoIdx, i * 520, false);
     });
   }
 
@@ -295,9 +221,9 @@
 
   function triggerExtraPhotoDrop() {
     fallingActive = true;
-    // Drop a fresh celebratory wave of all 4 user photos from the top!
-    USER_PHOTOS.forEach((_, idx) => {
-      createFallingPhoto(idx, idx * 320, true);
+    // Drop a lush celebratory wave of 8 extra photos (2x all 4 user photos) from the top!
+    [0, 1, 2, 3, 2, 0, 3, 1].forEach((photoIdx, idx) => {
+      createFallingPhoto(photoIdx, idx * 200, true);
     });
     spawnSparkles(window.innerWidth * 0.5, window.innerHeight * 0.16, 18);
   }
@@ -596,7 +522,6 @@
     clearFallingPhotos();
 
     syncHeroRecipient();
-    startCodeTyping();
 
     const callbacks = {
       onStart() {},

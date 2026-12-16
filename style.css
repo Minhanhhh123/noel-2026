@@ -102,70 +102,6 @@ body {
 }
 
 /* ==========================================================================
-   Left Live-Typed Code Overlay (matching TikTok video: ✦ noel.js)
-   ========================================================================== */
-.code-panel {
-  position: fixed;
-  left: clamp(18px, 3.8vw, 56px);
-  top: clamp(70px, 16vh, 148px);
-  z-index: 10;
-  width: min(310px, 32vw);
-  pointer-events: none;
-  font-family: "JetBrains Mono", Consolas, monospace;
-  font-size: clamp(10.5px, 0.95vw, 13px);
-  line-height: 1.72;
-  color: rgba(244, 228, 236, 0.78);
-  text-shadow: 0 0 12px rgba(255, 168, 212, 0.25);
-}
-
-.code-header {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 12px;
-  font-size: clamp(11px, 1vw, 13.5px);
-  color: rgba(255, 214, 234, 0.88);
-  letter-spacing: 0.03em;
-}
-
-.code-star {
-  color: var(--pink-glow);
-  text-shadow: 0 0 10px var(--pink-glow);
-}
-
-.code-line {
-  display: flex;
-  gap: 12px;
-  white-space: pre;
-}
-
-.code-ln {
-  width: 18px;
-  text-align: right;
-  color: rgba(215, 172, 195, 0.42);
-  flex-shrink: 0;
-}
-
-.code-text {
-  color: rgba(246, 233, 240, 0.85);
-}
-
-.code-text.is-comment {
-  color: rgba(205, 165, 188, 0.56);
-  font-style: italic;
-}
-
-.code-cursor {
-  display: inline-block;
-  width: 1.5px;
-  height: 1em;
-  background: var(--pink-soft);
-  vertical-align: -2px;
-  margin-left: 1px;
-  animation: blinkCursor 0.75s step-end infinite;
-}
-
-/* ==========================================================================
    Right Elegant Greeting Typography ("Merry Christmas / To: ...")
    ========================================================================== */
 .hero-greeting {
@@ -893,10 +829,6 @@ body {
    Responsive Adjustments
    ========================================================================== */
 @media (max-width: 900px) {
-  .code-panel {
-    display: none;
-  }
-
   .base-gift-btn {
     bottom: 14%;
   }
