@@ -74,6 +74,9 @@
   const wishBubblesLayer = document.getElementById("wishBubblesLayer");
   const giftsTrigger = document.getElementById("giftsTrigger");
   const snowPrompt = document.getElementById("snowPrompt");
+  const treeWrapper = document.getElementById("treeWrapper");
+  const penguinTallEl = document.getElementById("penguinTall");
+  const penguinShortEl = document.getElementById("penguinShort");
 
   const musicBtn = document.getElementById("musicBtn");
   const musicBtnLabel = document.getElementById("musicBtnLabel");
@@ -271,6 +274,133 @@
     }
 
     requestAnimationFrame(updateSkyPhotos);
+  }
+
+  /* ========================================================================
+     4B. TWO CUTE PENGUINS (1 TALL + 1 SHORT) RUNNING AROUND THE TREE
+     True 3D elliptical orbit: passes behind tree (z-index 1) and across front (z-index 9)
+     ======================================================================== */
+  const penguins = [
+    {
+      el: penguinTallEl,
+      angleOffset: 0.45,        // Tall penguin leads the playful chase
+      waddleSpeed: 0.014,
+      waddleTilt: 6.5,
+      hopAmp: 5.5,
+      jumpHeight: 0,
+      jumpVel: 0,
+      lastPuffTime: 0,
+    },
+    {
+      el: penguinShortEl,
+      angleOffset: -0.08,       // Short chubby penguin scurries right behind!
+      waddleSpeed: 0.0195,
+      waddleTilt: 8.5,
+      hopAmp: 6.5,
+      jumpHeight: 0,
+      jumpVel: 0,
+      lastPuffTime: 0,
+    },
+  ];
+
+  function spawnPenguinPuff(x, y, facing) {
+    const puff = document.createElement("span");
+    puff.className = "penguin-puff";
+    puff.style.left = `${x}px`;
+    puff.style.top = `${y}px`;
+    puff.style.setProperty("--px", `${-facing * (10 + Math.random() * 14)}px`);
+    document.body.appendChild(puff);
+    window.setTimeout(() => puff.remove(), 660);
+  }
+
+  function spawnPenguinHearts(x, y) {
+    const icons = ["❤️", "💖", "❄️", "✨"];
+    for (let i = 0; i < 5; i++) {
+      const h = document.createElement("span");
+      h.className = "penguin-heart";
+      h.textContent = icons[i % icons.length];
+      h.style.left = `${x + (Math.random() - 0.5) * 18}px`;
+      h.style.top = `${y - 12}px`;
+      h.style.setProperty("--hx", `${(Math.random() - 0.5) * 44}px`);
+      document.body.appendChild(h);
+      window.setTimeout(() => h.remove(), 960);
+    }
+  }
+
+  penguins.forEach((pg) => {
+    if (!pg.el) return;
+    pg.el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      pg.jumpVel = 8.2;
+      const rect = pg.el.getBoundingClientRect();
+      spawnPenguinHearts(rect.left + rect.width / 2, rect.top + 8);
+    });
+  });
+
+  function updatePenguins(now) {
+    const wrapW = treeWrapper ? treeWrapper.clientWidth : 480;
+    const rx = Math.min(255, Math.max(132, wrapW * 0.45));
+    const ry = Math.min(30, Math.max(18, wrapW * 0.055));
+    const orbitSpeed = 0.00078; // Full cheerful lap around the tree every ~8 seconds
+
+    for (let i = 0; i < penguins.length; i++) {
+      const pg = penguins[i];
+      if (!pg.el) continue;
+
+      // Counter-clockwise orbit: runs left-to-right across the FRONT, right-to-left BEHIND the tree
+      const angle = now * orbitSpeed + pg.angleOffset;
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+
+      // x runs from -rx (left) to +rx (right); when sinA > 0 they are in front moving right!
+      const x = -cosA * rx;
+      // Positive y moves downward closer to viewer; negative moves slightly up behind tree
+      const yBase = sinA * ry - 6;
+
+      // Horizontal velocity dx/dt = +sinA * rx * orbitSpeed -> facing right when sinA >= 0
+      const facing = sinA >= 0 ? 1 : -1;
+
+      // Perspective depth factor: 0 (far back) -> 1 (closest front)
+      const depth = (sinA + 1) * 0.5;
+      const scale = 0.72 + depth * 0.34;
+
+      // Cute playful running hop & waddle
+      const stepPhase = now * pg.waddleSpeed + i * 2.1;
+      const waddle = Math.sin(stepPhase) * pg.waddleTilt;
+      const runBounce = -Math.abs(Math.sin(stepPhase)) * pg.hopAmp;
+
+      // Interactive excited click-jump physics
+      if (pg.jumpHeight > 0 || pg.jumpVel > 0) {
+        pg.jumpHeight += pg.jumpVel;
+        pg.jumpVel -= 0.55;
+        if (pg.jumpHeight < 0) {
+          pg.jumpHeight = 0;
+          pg.jumpVel = 0;
+        }
+      }
+
+      // True front/back z-index sorting relative to .tree-canvas (z-index: 2) & .tree-base (z-index: 6)
+      const isInFront = sinA >= -0.06;
+      pg.el.style.zIndex = isInFront ? (i === 0 ? "9" : "10") : "1";
+
+      const y = yBase + runBounce - pg.jumpHeight;
+      pg.el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, 0) scale(${scale}) scaleX(${facing}) rotate(${waddle}deg)`;
+
+      // Occasional little snow puffs kicked up behind feet when running across the front snow
+      if (isInFront && !sceneEl.classList.contains("is-intro") && now - pg.lastPuffTime > 420 + i * 110) {
+        pg.lastPuffTime = now;
+        const rect = pg.el.getBoundingClientRect();
+        if (rect.width > 0) {
+          spawnPenguinPuff(
+            rect.left + rect.width * (facing > 0 ? 0.28 : 0.72),
+            rect.bottom - 4,
+            facing
+          );
+        }
+      }
+    }
+
+    requestAnimationFrame(updatePenguins);
   }
 
   /* ========================================================================
@@ -568,5 +698,6 @@
   renderWishBubbles();
   initSkyPhotos();
   requestAnimationFrame(updateSkyPhotos);
+  requestAnimationFrame(updatePenguins);
   runEntranceSequence(false);
 })();

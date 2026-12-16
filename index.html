@@ -56,6 +56,99 @@
         <!-- Floating Frosted Wish Bubbles around the Lower Tree -->
         <div id="wishBubblesLayer" class="wish-bubbles-layer" aria-hidden="true"></div>
 
+        <!-- Two Cute Penguins (1 Tall + 1 Short) Running Around the Christmas Tree -->
+        <button id="penguinTall" class="penguin-runner penguin-tall" type="button" aria-label="Chú chim cánh cụt cao đang chạy quanh cây thông">
+          <svg viewBox="0 0 80 112" fill="none" xmlns="http://www.w3.org/2000/svg" class="penguin-svg">
+            <!-- Snow shadow -->
+            <ellipse cx="40" cy="105" rx="22" ry="5" fill="#9fb9d9" opacity="0.65" />
+            <!-- Back Foot (animated) -->
+            <ellipse class="pg-foot-back" cx="31" cy="99" rx="9" ry="4.5" fill="#e87a1e" />
+            <!-- Back Flipper (animated) -->
+            <path class="pg-wing-back" d="M50 56 Q68 62 64 78 Q56 76 48 68 Z" fill="#1b263b" />
+            <!-- Tall Sleek Body -->
+            <ellipse cx="40" cy="64" rx="21" ry="35" fill="url(#pgTallCoat)" />
+            <!-- Snowy White Belly -->
+            <ellipse cx="43" cy="68" rx="14.5" ry="27" fill="url(#pgBelly)" />
+            <!-- Head -->
+            <circle cx="41" cy="27" r="16.5" fill="url(#pgTallCoat)" />
+            <!-- White Face Patch -->
+            <ellipse cx="46" cy="29" rx="9.5" ry="10.5" fill="#ffffff" />
+            <!-- Sparkling Eye & Rosy Cheek -->
+            <circle cx="48" cy="25" r="2.7" fill="#0f172a" />
+            <circle cx="49" cy="24" r="1" fill="#ffffff" />
+            <ellipse cx="44" cy="31" rx="3.5" ry="2.1" fill="#ff9ebb" opacity="0.85" />
+            <!-- Bright Orange Beak (facing right) -->
+            <path d="M55 26 L68 29.5 L55 33.5 Z" fill="#ff8c24" />
+            <path d="M55 26 L68 29.5 L55 29.8 Z" fill="#ffaa4c" />
+            <!-- Cozy Red Winter Scarf with fluttering tail -->
+            <path d="M25 40 Q41 47 56 40" stroke="#e63956" stroke-width="7" stroke-linecap="round" />
+            <path class="pg-scarf-tail" d="M28 42 Q14 48 9 58" stroke="#e63956" stroke-width="6" stroke-linecap="round" />
+            <path class="pg-scarf-tail" d="M28 42 Q14 48 9 58" stroke="#ffd166" stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round" />
+            <!-- Cute Santa Hat -->
+            <path d="M27 17 Q37 1 54 13 L53 18 L27 19 Z" fill="#e63956" />
+            <rect x="25" y="15" width="31" height="5.5" rx="2.7" fill="#ffffff" />
+            <circle cx="24" cy="11" r="4.2" fill="#ffffff" />
+            <!-- Front Flipper (animated) -->
+            <path class="pg-wing-front" d="M31 54 Q14 66 20 82 Q30 78 36 66 Z" fill="#24344d" />
+            <!-- Front Foot (animated) -->
+            <ellipse class="pg-foot-front" cx="46" cy="100" rx="9.5" ry="4.5" fill="#ff922b" />
+            <defs>
+              <linearGradient id="pgTallCoat" x1="20" y1="12" x2="58" y2="96" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2c3e5e" />
+                <stop offset="100%" stop-color="#141e30" />
+              </linearGradient>
+              <radialGradient id="pgBelly" cx="45%" cy="35%" r="70%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#e3eefc" />
+              </radialGradient>
+            </defs>
+          </svg>
+        </button>
+
+        <button id="penguinShort" class="penguin-runner penguin-short" type="button" aria-label="Chú chim cánh cụt thấp đáng yêu đang chạy theo">
+          <svg viewBox="0 0 76 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="penguin-svg">
+            <!-- Snow shadow -->
+            <ellipse cx="38" cy="74" rx="20" ry="4.5" fill="#9fb9d9" opacity="0.65" />
+            <!-- Back Foot (animated) -->
+            <ellipse class="pg-foot-back" cx="29" cy="69" rx="8" ry="4" fill="#e87a1e" />
+            <!-- Back Flipper (animated) -->
+            <path class="pg-wing-back" d="M49 38 Q66 36 65 50 Q56 54 47 48 Z" fill="#223452" />
+            <!-- Round Chubby Baby Body -->
+            <ellipse cx="38" cy="45" rx="22" ry="24" fill="url(#pgShortCoat)" />
+            <!-- Chubby White Tummy -->
+            <ellipse cx="42" cy="49" rx="15" ry="18" fill="url(#pgBelly2)" />
+            <!-- Cute Fluffy Head Blush & Face -->
+            <ellipse cx="45" cy="30" rx="10" ry="9" fill="#ffffff" />
+            <!-- Big Sparkling Baby Eye -->
+            <circle cx="48" cy="27.5" r="2.8" fill="#0f172a" />
+            <circle cx="49" cy="26.5" r="1.1" fill="#ffffff" />
+            <ellipse cx="43.5" cy="32.5" rx="3.8" ry="2.2" fill="#ff8fab" opacity="0.9" />
+            <!-- Cute Little Beak (facing right) -->
+            <path d="M54 28.5 L65 31.5 L54 34.8 Z" fill="#ff922b" />
+            <!-- Pastel Pink/Yellow Winter Scarf -->
+            <path d="M22 39 Q38 45 54 39" stroke="#ff70a6" stroke-width="5.8" stroke-linecap="round" />
+            <path class="pg-scarf-tail" d="M25 41 Q13 45 9 53" stroke="#ff70a6" stroke-width="5" stroke-linecap="round" />
+            <!-- Cute Pom-pom Beanie -->
+            <path d="M23 22 Q38 7 53 22 Z" fill="#4cc9f0" />
+            <rect x="21" y="19" width="34" height="5.5" rx="2.7" fill="#ffffff" />
+            <circle cx="38" cy="10" r="4.5" fill="#ffd166" />
+            <!-- Front Flipper (animated) -->
+            <path class="pg-wing-front" d="M28 38 Q12 44 16 56 Q26 56 32 48 Z" fill="#2e456b" />
+            <!-- Front Foot (animated) -->
+            <ellipse class="pg-foot-front" cx="45" cy="70" rx="8.5" ry="4" fill="#ff922b" />
+            <defs>
+              <linearGradient id="pgShortCoat" x1="18" y1="18" x2="56" y2="70" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#3b547d" />
+                <stop offset="100%" stop-color="#1d2d48" />
+              </linearGradient>
+              <radialGradient id="pgBelly2" cx="45%" cy="35%" r="70%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#e3eefc" />
+              </radialGradient>
+            </defs>
+          </svg>
+        </button>
+
         <!-- Clickable Gifts & Cute Snowmen Base -->
         <div class="tree-base">
           <!-- Left Cute Snowman -->
