@@ -8,24 +8,73 @@
 
 (function () {
   /* ========================================================================
-     1. USER PHOTOS & DEFAULT GREETING
+     1. PASSCODE CONFIG, 12 USER PHOTOS & DEFAULT GREETING
      ======================================================================== */
+  const PASSCODE_CONFIG = {
+    code: "2812",
+    hint: "Gợi ý: Ngày đặc biệt (dd/mm) ❤️",
+  };
+
   const USER_PHOTOS = [
     {
       src: "images/photo1.jpg",
       caption: "Nụ cười dịu dàng giữa vườn hoa ✨",
+      pos: "center 22%",
     },
     {
       src: "images/photo2.jpg",
       caption: "Mùa đông ấm áp cùng chiếc khăn choàng xinh ❄️",
+      pos: "center 28%",
     },
     {
       src: "images/photo3.jpg",
       caption: "Khoảnh khắc đáng yêu không thể quên ❤️",
+      pos: "center 25%",
     },
     {
       src: "images/photo4.jpg",
       caption: "Giáng sinh an lành và mãi rạng rỡ nhé 🌸",
+      pos: "center 22%",
+    },
+    {
+      src: "images/photo5.jpg",
+      caption: "Nụ cười tỏa nắng bên đầm sen hồng 🌸",
+      pos: "center 20%",
+    },
+    {
+      src: "images/photo6.jpg",
+      caption: "Cuộn tròn trong khăn ấm thật dễ thương 🧣",
+      pos: "center 40%",
+    },
+    {
+      src: "images/photo7.jpg",
+      caption: "Nàng thơ giữa vườn hồng rực rỡ ✨",
+      pos: "center 32%",
+    },
+    {
+      src: "images/photo8.jpg",
+      caption: "Ấm áp bên lò sưởi và gấu bông đêm Noel 🎄",
+      pos: "center 52%",
+    },
+    {
+      src: "images/photo9.jpg",
+      caption: "Khoảnh khắc ngọt ngào bên nhau qua khung gương ❤️",
+      pos: "center 38%",
+    },
+    {
+      src: "images/photo10.jpg",
+      caption: "Kỷ niệm photobooth siêu đáng yêu của tụi mình 📸",
+      pos: "center 16%",
+    },
+    {
+      src: "images/photo11.jpg",
+      caption: "Ánh mắt long lanh làm tim anh xao xuyến 💖",
+      pos: "center 45%",
+    },
+    {
+      src: "images/photo12.jpg",
+      caption: "Nắm chặt tay nhau đi qua mọi mùa đông nhé 🤝❤️",
+      pos: "center 42%",
     },
   ];
 
@@ -68,6 +117,15 @@
      2. DOM REFERENCES
      ======================================================================== */
   const sceneEl = document.getElementById("scene");
+  const passcodeGate = document.getElementById("passcodeGate");
+  const passcodeCard = document.getElementById("passcodeCard");
+  const passcodeStatus = document.getElementById("passcodeStatus");
+  const pinHearts = Array.from(document.querySelectorAll("#pinDots .pin-heart"));
+  const keypadButtons = Array.from(document.querySelectorAll(".keypad .key-btn"));
+
+  const santaStage = document.getElementById("santaStage");
+  const santaGiftBtn = document.getElementById("santaGiftBtn");
+
   const heroGreetingEl = document.getElementById("heroGreeting");
   const heroRecipientEl = document.getElementById("heroRecipient");
   const fallingPhotosLayer = document.getElementById("fallingPhotosLayer");
@@ -144,7 +202,7 @@
     el.setAttribute("role", "button");
     el.setAttribute("tabindex", "0");
     el.setAttribute("aria-label", `Xem ảnh ${photoIdx + 1}`);
-    el.innerHTML = `<img src="${photo.src}" alt="${photo.caption}" loading="eager" />`;
+    el.innerHTML = `<img src="${photo.src}" alt="${photo.caption}" style="object-position: ${photo.pos || "center 22%"}" loading="eager" />`;
 
     const openThis = (e) => {
       e.stopPropagation();
@@ -206,10 +264,10 @@
     fallingActive = true;
     if (fallingPhotos.length > 0) return;
 
-    // 4 abundant waves of all 4 user photos (16 falling cards total) staggered smoothly from above
-    const order = [0, 1, 2, 3, 1, 3, 0, 2, 2, 0, 3, 1, 3, 2, 1, 0];
+    // 18 abundant falling cards cycling through all 12 user photos smoothly & randomly!
+    const order = [0, 4, 8, 1, 5, 9, 2, 6, 10, 3, 7, 11, 4, 9, 7, 0, 11, 5];
     order.forEach((photoIdx, i) => {
-      createFallingPhoto(photoIdx, i * 520, false);
+      createFallingPhoto(photoIdx, i * 440, false);
     });
   }
 
@@ -221,9 +279,10 @@
 
   function triggerExtraPhotoDrop() {
     fallingActive = true;
-    // Drop a lush celebratory wave of 8 extra photos (2x all 4 user photos) from the top!
-    [0, 1, 2, 3, 2, 0, 3, 1].forEach((photoIdx, idx) => {
-      createFallingPhoto(photoIdx, idx * 200, true);
+    // Drop a lush celebratory wave of 8 random photos from all 12 user photos!
+    const pool = USER_PHOTOS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 8);
+    pool.forEach((photoIdx, idx) => {
+      createFallingPhoto(photoIdx, idx * 190, true);
     });
     spawnSparkles(window.innerWidth * 0.5, window.innerHeight * 0.16, 18);
   }
@@ -555,6 +614,175 @@
   }
 
   /* ========================================================================
+     10A. ACT 2: SANTA CLAUS WALKS CLOSER & OFFERS GIFT BOX TO SCREEN
+     Clicking Santa's gift box launches the full Christmas tree reveal!
+     ======================================================================== */
+  let santaWalkTimer = null;
+  let santaGiftOpened = false;
+
+  function startSantaDelivery() {
+    santaGiftOpened = false;
+    if (santaWalkTimer) clearTimeout(santaWalkTimer);
+
+    // Hide tree scene UI & pause particle tree while Santa walks up
+    heroGreetingEl.classList.remove("is-visible");
+    giftTrigger.classList.remove("is-visible");
+    snowPrompt.classList.remove("is-visible");
+    penguinTallEl.classList.remove("is-visible");
+    penguinShortEl.classList.remove("is-visible");
+    penguinsVisible = false;
+    clearFallingPhotos();
+    if (window.SakuraTree && window.SakuraTree.setWaiting) {
+      window.SakuraTree.setWaiting(true);
+    }
+
+    document.body.classList.add("is-santa");
+    santaStage.classList.remove("is-offering", "is-leaving", "is-walking");
+    santaStage.setAttribute("aria-hidden", "false");
+    santaStage.classList.add("is-active");
+    void santaStage.offsetWidth; // force reflow so walk animation replays cleanly
+    santaStage.classList.add("is-walking");
+
+    // After Santa finishes walking closer (~2.45s), he offers the glowing gift box toward the viewer!
+    santaWalkTimer = window.setTimeout(() => {
+      santaStage.classList.remove("is-walking");
+      santaStage.classList.add("is-offering");
+      if (window.ChristmasMusic && window.ChristmasMusic.playTapChime) {
+        window.ChristmasMusic.playTapChime(3);
+      }
+      spawnSparkles(window.innerWidth * 0.5, window.innerHeight * 0.56, 16);
+    }, 2450);
+  }
+
+  function handleSantaGiftClick(e) {
+    if (santaGiftOpened) return;
+    santaGiftOpened = true;
+    if (santaWalkTimer) clearTimeout(santaWalkTimer);
+
+    const cx = e && typeof e.clientX === "number" ? e.clientX : window.innerWidth * 0.5;
+    const cy = e && typeof e.clientY === "number" ? e.clientY : window.innerHeight * 0.56;
+    spawnSparkles(cx, cy, 32);
+
+    if (window.ChristmasMusic && window.ChristmasMusic.playUnlockChime) {
+      window.ChristmasMusic.playUnlockChime();
+    }
+
+    santaStage.classList.add("is-leaving");
+    santaStage.classList.remove("is-active", "is-offering");
+    santaStage.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("is-santa");
+
+    // Launch the full Sakura-Pink 3D Christmas tree entrance sequence!
+    window.setTimeout(() => {
+      santaStage.classList.remove("is-leaving");
+      startFullExperience(false);
+    }, 320);
+  }
+
+  if (santaGiftBtn) {
+    santaGiftBtn.addEventListener("click", handleSantaGiftClick);
+  }
+
+  /* ========================================================================
+     10B. SAKURA-CRYSTAL PASSCODE LOCK SCREEN LOGIC
+     ======================================================================== */
+  let enteredPin = "";
+  let isUnlocked = false;
+  let pinBusy = false;
+
+  if (passcodeStatus) {
+    passcodeStatus.textContent = PASSCODE_CONFIG.hint;
+  }
+
+  function renderPinHearts() {
+    pinHearts.forEach((h, i) => {
+      h.classList.toggle("is-filled", i < enteredPin.length);
+    });
+  }
+
+  function setMusicUiPlaying(playing) {
+    musicBtn.classList.toggle("is-playing", playing);
+    musicBtn.setAttribute("aria-pressed", String(playing));
+    musicBtnLabel.textContent = playing ? "Pause Music" : "Play Music";
+  }
+
+  function handlePinDigit(digit) {
+    if (isUnlocked || pinBusy) return;
+    if (enteredPin.length >= PASSCODE_CONFIG.code.length) return;
+
+    enteredPin += digit;
+    renderPinHearts();
+    if (window.ChristmasMusic && window.ChristmasMusic.playTapChime) {
+      window.ChristmasMusic.playTapChime(enteredPin.length - 1);
+    }
+
+    if (enteredPin.length === PASSCODE_CONFIG.code.length) {
+      pinBusy = true;
+      if (enteredPin === PASSCODE_CONFIG.code) {
+        // Correct passcode! Unlock with sparkles, chime, music, and start tree reveal!
+        isUnlocked = true;
+        passcodeCard.classList.add("is-success");
+        passcodeStatus.textContent = "Mở khóa thành công! Chào đón mùa Noel ✨";
+        passcodeStatus.classList.remove("is-error");
+        passcodeStatus.classList.add("is-success");
+
+        if (window.ChristmasMusic && window.ChristmasMusic.playUnlockChime) {
+          window.ChristmasMusic.playUnlockChime();
+        }
+        spawnSparkles(window.innerWidth * 0.5, window.innerHeight * 0.44, 28);
+
+        window.setTimeout(() => {
+          passcodeGate.classList.add("is-unlocked");
+          document.body.classList.remove("is-locked");
+          // Gently start the Christmas music box right after unlocking!
+          if (window.ChristmasMusic && !window.ChristmasMusic.isPlaying()) {
+            const playing = window.ChristmasMusic.start();
+            setMusicUiPlaying(playing);
+          }
+          // Act 2: Santa Claus walks closer & offers the gift box toward the screen!
+          startSantaDelivery();
+        }, 620);
+      } else {
+        // Wrong passcode — gentle shake & reset
+        passcodeCard.classList.add("is-wrong");
+        passcodeStatus.textContent = "Sai mật khẩu rồi, thử lại nha 💔";
+        passcodeStatus.classList.add("is-error");
+        if (window.ChristmasMusic && window.ChristmasMusic.playErrorTone) {
+          window.ChristmasMusic.playErrorTone();
+        }
+        window.setTimeout(() => {
+          passcodeCard.classList.remove("is-wrong");
+          enteredPin = "";
+          renderPinHearts();
+          passcodeStatus.textContent = PASSCODE_CONFIG.hint;
+          passcodeStatus.classList.remove("is-error");
+          pinBusy = false;
+        }, 720);
+      }
+    }
+  }
+
+  function handlePinAction(action) {
+    if (isUnlocked || pinBusy) return;
+    if (action === "back") {
+      enteredPin = enteredPin.slice(0, -1);
+      renderPinHearts();
+    } else if (action === "clear") {
+      enteredPin = "";
+      renderPinHearts();
+    }
+  }
+
+  keypadButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-key");
+      const action = btn.getAttribute("data-action");
+      if (key !== null) handlePinDigit(key);
+      else if (action) handlePinAction(action);
+    });
+  });
+
+  /* ========================================================================
      11. EVENT BINDINGS
      ======================================================================== */
   function handleGiftOpen(e) {
@@ -595,7 +823,7 @@
   });
 
   replayIntroBtn.addEventListener("click", () => {
-    startFullExperience(true);
+    startSantaDelivery();
   });
 
   dropPhotosBtn.addEventListener("click", () => {
@@ -628,6 +856,22 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if (!isUnlocked) {
+      if (/^[0-9]$/.test(e.key)) {
+        const matchBtn = document.querySelector(`.keypad .key-btn[data-key="${e.key}"]`);
+        if (matchBtn) {
+          matchBtn.classList.add("is-pressed");
+          window.setTimeout(() => matchBtn.classList.remove("is-pressed"), 140);
+        }
+        handlePinDigit(e.key);
+      } else if (e.key === "Backspace") {
+        handlePinAction("back");
+      } else if (e.key === "Escape") {
+        handlePinAction("clear");
+      }
+      return;
+    }
+
     if (e.key === "Escape") {
       if (photoLightbox.classList.contains("is-open")) closeLightbox();
       else if (letterModal.classList.contains("is-open")) closeLetterModal(true);
@@ -648,5 +892,7 @@
      ======================================================================== */
   requestAnimationFrame(updateFallingPhotos);
   requestAnimationFrame(updatePenguins);
-  startFullExperience(false);
+  if (window.SakuraTree && window.SakuraTree.setWaiting) {
+    window.SakuraTree.setWaiting(true);
+  }
 })();

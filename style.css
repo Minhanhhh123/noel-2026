@@ -61,6 +61,617 @@ body {
 }
 
 /* ==========================================================================
+   Luxury Sakura-Crystal Passcode Gate Overlay
+   ========================================================================== */
+body.is-locked .top-controls,
+body.is-locked .snow-prompt {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.passcode-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(ellipse 68% 60% at 50% 48%, rgba(72, 22, 54, 0.28) 0%, rgba(5, 2, 7, 0.52) 72%);
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+}
+
+.passcode-gate.is-unlocked {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.passcode-aura {
+  position: absolute;
+  width: min(440px, 92vw);
+  height: min(520px, 84vh);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 158, 199, 0.24) 0%,
+    rgba(210, 96, 158, 0.1) 46%,
+    transparent 72%
+  );
+  filter: blur(28px);
+  pointer-events: none;
+  animation: auraFloat 5.5s ease-in-out infinite;
+}
+
+@keyframes auraFloat {
+  0%, 100% { transform: scale(0.96); opacity: 0.78; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+.passcode-card {
+  position: relative;
+  width: min(352px, 92vw);
+  padding: 28px 26px 26px;
+  border-radius: 28px;
+  background: linear-gradient(
+    160deg,
+    rgba(42, 16, 36, 0.76) 0%,
+    rgba(20, 8, 20, 0.84) 55%,
+    rgba(34, 12, 30, 0.78) 100%
+  );
+  border: 1px solid rgba(255, 205, 230, 0.34);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.7),
+    0 0 44px rgba(255, 150, 200, 0.18),
+    inset 0 1px 0 rgba(255, 240, 248, 0.32),
+    inset 0 -1px 0 rgba(255, 158, 199, 0.14);
+  backdrop-filter: blur(22px) saturate(145%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+}
+
+.passcode-gate.is-unlocked .passcode-card {
+  transform: translateY(-28px) scale(1.06);
+  opacity: 0;
+}
+
+.passcode-card.is-wrong {
+  animation: passcodeShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  border-color: rgba(255, 108, 148, 0.72);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.7),
+    0 0 42px rgba(255, 86, 132, 0.36);
+}
+
+@keyframes passcodeShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-11px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-8px); }
+  80% { transform: translateX(6px); }
+}
+
+.pc-star {
+  position: absolute;
+  font-size: 11px;
+  color: rgba(255, 214, 235, 0.7);
+  text-shadow: 0 0 10px rgba(255, 158, 199, 0.9);
+  pointer-events: none;
+  animation: twinkleStar 3.2s ease-in-out infinite;
+}
+
+.pc-star.tl { top: 14px; left: 16px; animation-delay: 0s; }
+.pc-star.tr { top: 14px; right: 16px; animation-delay: 0.8s; }
+.pc-star.bl { bottom: 14px; left: 16px; animation-delay: 1.6s; }
+.pc-star.br { bottom: 14px; right: 16px; animation-delay: 2.4s; }
+
+/* Glowing Heart-Padlock Emblem */
+.lock-emblem {
+  width: 58px;
+  height: 58px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 16px rgba(255, 158, 199, 0.65));
+  animation: lockBob 3.4s ease-in-out infinite;
+}
+
+@keyframes lockBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.lock-svg {
+  width: 54px;
+  height: 54px;
+  overflow: visible;
+}
+
+.lock-shackle {
+  transform-origin: 42px 27px;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.passcode-card.is-success .lock-shackle {
+  transform: translateY(-5px) rotate(22deg);
+}
+
+.passcode-script {
+  font-family: "Great Vibes", "Cormorant Garamond", cursive;
+  font-size: 26px;
+  color: rgba(255, 224, 240, 0.9);
+  text-shadow: 0 0 16px rgba(255, 158, 199, 0.55);
+  line-height: 1.1;
+}
+
+.passcode-title {
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff6fa;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 14px rgba(255, 174, 214, 0.4);
+}
+
+.passcode-hint {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: rgba(255, 210, 232, 0.78);
+  min-height: 18px;
+  text-align: center;
+  transition: color 0.25s ease;
+}
+
+.passcode-hint.is-error {
+  color: #ff8aa8;
+  font-weight: 500;
+}
+
+.passcode-hint.is-success {
+  color: #ffe2f2;
+  font-weight: 600;
+}
+
+/* 4 Crystal Heart PIN Dots */
+.pin-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 16px 0 20px;
+}
+
+.pin-heart {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pin-heart svg {
+  width: 100%;
+  height: 100%;
+  fill: rgba(255, 200, 228, 0.1);
+  stroke: rgba(255, 204, 230, 0.52);
+  stroke-width: 1.7;
+  transition: fill 0.22s ease, stroke 0.22s ease, filter 0.22s ease;
+}
+
+.pin-heart.is-filled {
+  transform: scale(1.22);
+}
+
+.pin-heart.is-filled svg {
+  fill: #ff9ec7;
+  stroke: #fff4fa;
+  filter: drop-shadow(0 0 10px rgba(255, 158, 199, 0.95));
+}
+
+.passcode-card.is-success .pin-heart.is-filled svg {
+  fill: #fff2fa;
+  stroke: #ffb3d6;
+  filter: drop-shadow(0 0 14px rgba(255, 214, 236, 1));
+}
+
+.passcode-card.is-wrong .pin-heart.is-filled svg {
+  fill: #ff5c8a;
+  stroke: #ffc2d4;
+}
+
+/* Tactile Frosted Crystal Circular Keypad */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 18px;
+  width: 100%;
+  max-width: 244px;
+}
+
+.key-btn {
+  width: 66px;
+  height: 66px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 210, 234, 0.26);
+  background: linear-gradient(
+    155deg,
+    rgba(255, 232, 244, 0.15) 0%,
+    rgba(255, 178, 214, 0.06) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 6px 16px rgba(0, 0, 0, 0.34);
+  color: #fff6fa;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.key-btn span {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.key-btn i {
+  font-style: normal;
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 212, 234, 0.58);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.key-btn:hover {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 186, 220, 0.3) 0%,
+    rgba(255, 146, 198, 0.14) 100%
+  );
+  border-color: rgba(255, 198, 228, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 0 18px rgba(255, 158, 199, 0.38);
+  transform: translateY(-1px);
+}
+
+.key-btn:active,
+.key-btn.is-pressed {
+  transform: scale(0.91);
+  background: rgba(255, 158, 199, 0.42);
+  border-color: #ffe3f1;
+  box-shadow: 0 0 22px rgba(255, 158, 199, 0.72);
+}
+
+.key-btn.key-action {
+  background: rgba(255, 196, 224, 0.07);
+  border-color: rgba(255, 200, 228, 0.18);
+  color: rgba(255, 216, 236, 0.88);
+}
+
+.key-btn.key-action span {
+  font-size: 18px;
+}
+
+@media (max-width: 420px) {
+  .passcode-card {
+    padding: 22px 18px 20px;
+  }
+
+  .key-btn {
+    width: 60px;
+    height: 60px;
+  }
+
+  .keypad {
+    gap: 10px 14px;
+    max-width: 220px;
+  }
+}
+
+/* ==========================================================================
+   Act 2: Santa Claus Walks Closer & Offers Glowing Gift Box to the Screen
+   ========================================================================== */
+body.is-santa .top-controls,
+body.is-santa .snow-prompt {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.santa-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.65s ease, visibility 0.65s ease;
+}
+
+.santa-stage.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.santa-stage.is-leaving {
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.santa-glow-floor {
+  position: absolute;
+  bottom: 14vh;
+  width: min(520px, 90vw);
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 190, 224, 0.34) 0%,
+    rgba(218, 122, 174, 0.14) 52%,
+    transparent 76%
+  );
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.santa-speech {
+  position: relative;
+  z-index: 6;
+  max-width: min(390px, 88vw);
+  margin-bottom: 14px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: linear-gradient(155deg, rgba(44, 16, 38, 0.84), rgba(22, 8, 22, 0.88));
+  border: 1px solid rgba(255, 204, 230, 0.42);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(255, 158, 199, 0.24);
+  backdrop-filter: blur(14px);
+  color: #fff3f8;
+  font-size: clamp(13px, 1.4vw, 15px);
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(14px) scale(0.92);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.santa-stage.is-offering .santa-speech {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Santa Actor: starts far away (scale 0.24) and walks closer smoothly! */
+.santa-actor {
+  position: relative;
+  z-index: 4;
+  width: clamp(180px, 24vw, 248px);
+  transform-origin: center bottom;
+  transform: translateY(-38px) scale(0.24);
+  opacity: 0;
+  filter: drop-shadow(0 0 24px rgba(255, 175, 215, 0.28)) drop-shadow(0 18px 26px rgba(0, 0, 0, 0.6));
+}
+
+.santa-stage.is-walking .santa-actor {
+  animation: santaApproach 2.45s cubic-bezier(0.22, 0.82, 0.36, 1) forwards;
+}
+
+.santa-stage.is-offering .santa-actor {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  animation: santaIdleBob 3.2s ease-in-out infinite;
+}
+
+@keyframes santaApproach {
+  0% {
+    opacity: 0;
+    transform: translateY(-64px) scale(0.22) rotate(-3deg);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(-48px) scale(0.32) rotate(4deg);
+  }
+  28% {
+    transform: translateY(-38px) scale(0.46) rotate(-4deg);
+  }
+  44% {
+    transform: translateY(-24px) scale(0.6) rotate(4deg);
+  }
+  60% {
+    transform: translateY(-16px) scale(0.74) rotate(-3.5deg);
+  }
+  76% {
+    transform: translateY(-6px) scale(0.88) rotate(3deg);
+  }
+  90% {
+    transform: translateY(-2px) scale(0.97) rotate(-1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes santaIdleBob {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-5px) scale(1.015); }
+}
+
+.santa-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+/* Walking boot & arm animations while Santa walks closer */
+.santa-leg-left { transform-origin: 86px 212px; }
+.santa-leg-right { transform-origin: 134px 212px; }
+.santa-arm-left { transform-origin: 62px 124px; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+.santa-arm-right { transform-origin: 158px 124px; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+
+.santa-stage.is-walking .santa-leg-left {
+  animation: santaStep 0.42s ease-in-out infinite alternate;
+}
+
+.santa-stage.is-walking .santa-leg-right {
+  animation: santaStep 0.42s ease-in-out 0.21s infinite alternate-reverse;
+}
+
+.santa-stage.is-walking .santa-arm-left {
+  animation: santaArmSwing 0.42s ease-in-out infinite alternate;
+}
+
+.santa-stage.is-walking .santa-arm-right {
+  animation: santaArmSwing 0.42s ease-in-out 0.21s infinite alternate-reverse;
+}
+
+@keyframes santaStep {
+  0% { transform: translateY(0px) rotate(-10deg); }
+  100% { transform: translateY(-10px) rotate(12deg); }
+}
+
+@keyframes santaArmSwing {
+  0% { transform: rotate(-10deg); }
+  100% { transform: rotate(10deg); }
+}
+
+/* When offering gift, both arms gently reach forward toward the gift box */
+.santa-stage.is-offering .santa-arm-left {
+  transform: rotate(-16deg) translate(8px, 6px);
+}
+
+.santa-stage.is-offering .santa-arm-right {
+  transform: rotate(16deg) translate(-8px, 6px);
+}
+
+/* Santa's Proffered Gift Box zooming forward toward the viewer */
+.santa-gift-btn {
+  position: relative;
+  z-index: 8;
+  margin-top: -78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-28px) scale(0.18);
+  transition:
+    opacity 0.7s ease,
+    transform 0.85s cubic-bezier(0.34, 1.48, 0.64, 1),
+    filter 0.25s ease;
+}
+
+.santa-stage.is-offering .santa-gift-btn {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(8px) scale(1);
+}
+
+.santa-gift-btn:hover {
+  transform: translateY(2px) scale(1.09) !important;
+  filter: drop-shadow(0 0 28px rgba(255, 195, 228, 0.92));
+}
+
+.santa-gift-btn:active {
+  transform: translateY(8px) scale(0.96) !important;
+}
+
+.santa-gift-halo {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: 170px;
+  height: 170px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 245, 0.65) 0%,
+    rgba(255, 158, 199, 0.34) 44%,
+    transparent 74%
+  );
+  filter: blur(12px);
+  animation: giftHaloPulse 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes giftHaloPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.78; }
+  50% { transform: translate(-50%, -50%) scale(1.16); opacity: 1; }
+}
+
+.santa-gift-svg {
+  position: relative;
+  z-index: 2;
+  width: clamp(114px, 16vw, 152px);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6));
+  animation: giftInviteFloat 2.4s ease-in-out infinite;
+}
+
+@keyframes giftInviteFloat {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50% { transform: translateY(-7px) rotate(1.5deg); }
+}
+
+.sg-spark {
+  transform-origin: center;
+  animation: twinkleStar 2s ease-in-out infinite;
+}
+
+.sg-spark.delay {
+  animation-delay: 1s;
+}
+
+.santa-gift-cta {
+  position: relative;
+  z-index: 3;
+  margin-top: 8px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 166, 209, 0.92), rgba(226, 88, 150, 0.92));
+  border: 1px solid rgba(255, 234, 244, 0.72);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: clamp(13px, 1.3vw, 14.5px);
+  font-weight: 600;
+  box-shadow:
+    0 8px 24px rgba(226, 88, 150, 0.45),
+    0 0 18px rgba(255, 178, 218, 0.45);
+  animation: ctaPulse 2s ease-in-out infinite;
+}
+
+@keyframes ctaPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* ==========================================================================
    Subtle Top-Right Controls
    ========================================================================== */
 .top-controls {

@@ -75,6 +75,7 @@
   let introStartTime = null;
   let stageCallbacks = null;
   let triggeredMilestones = {};
+  let isWaitingForUnlock = true;
 
   // Easing helpers
   function clamp01(x) {
@@ -577,15 +578,9 @@
   }
 
   function render(t) {
-    if (introStartTime === null) {
-      introStartTime = t;
-    }
-    const elapsed = t - introStartTime;
-    const metrics = getSceneMetrics();
-
     ctx.clearRect(0, 0, W, H);
 
-    // --- Ambient drifting sakura stardust across dark sky ---
+    // --- Ambient drifting sakura stardust across dark sky (runs even behind lock screen) ---
     for (let i = 0; i < ambientDust.length; i++) {
       const d = ambientDust[i];
       d.y += d.vy;
@@ -605,6 +600,18 @@
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+
+    // While waiting on the passcode lock screen, render only the dreamy ambient sakura stardust sky
+    if (isWaitingForUnlock) {
+      requestAnimationFrame(render);
+      return;
+    }
+
+    if (introStartTime === null) {
+      introStartTime = t;
+    }
+    const elapsed = t - introStartTime;
+    const metrics = getSceneMetrics();
 
     // Slow continuous tree rotation
     const rotY = t * 0.00028;
@@ -754,13 +761,18 @@
      PUBLIC API FOR app.js
      ======================================================================== */
   window.SakuraTree = {
+    setWaiting(waiting) {
+      isWaitingForUnlock = Boolean(waiting);
+    },
     start(callbacks) {
       stageCallbacks = callbacks || null;
       triggeredMilestones = {};
+      isWaitingForUnlock = false;
       introStartTime = performance.now();
     },
     replay() {
       triggeredMilestones = {};
+      isWaitingForUnlock = false;
       introStartTime = performance.now();
     },
     getMetrics() {

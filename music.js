@@ -196,5 +196,34 @@
     isPlaying() {
       return isPlaying;
     },
+    playTapChime(index = 0) {
+      try {
+        ensureContext();
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.0];
+        playMusicBoxNote(scale[index % scale.length], 0.22, 0.16);
+      } catch (_) {
+        // ignore audio errors
+      }
+    },
+    playErrorTone() {
+      try {
+        ensureContext();
+        playMusicBoxNote(246.94, 0.25, 0.16);
+        window.setTimeout(() => playMusicBoxNote(220.0, 0.3, 0.14), 110);
+      } catch (_) {
+        // ignore audio errors
+      }
+    },
+    playUnlockChime() {
+      try {
+        ensureContext();
+        const chord = [523.25, 659.25, 783.99, 1046.5];
+        chord.forEach((f, idx) => {
+          window.setTimeout(() => playMusicBoxNote(f, 0.55, 0.22), idx * 90);
+        });
+      } catch (_) {
+        // ignore audio errors
+      }
+    },
   };
 })();

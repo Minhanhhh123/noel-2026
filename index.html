@@ -9,11 +9,217 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="is-locked">
   <!-- Full-viewport Velvet Plum-Black Christmas Stage -->
   <main id="scene" class="scene">
     <!-- Fullscreen 3D Sakura-Pink Particle Christmas Tree, Vortex, Ribbon, Heart & Stardust Canvas -->
     <canvas id="particleCanvas" class="particle-canvas" aria-label="Cây thông Noel hạt sáng màu hồng phấn 3D"></canvas>
+
+    <!-- Luxury Sakura-Crystal Passcode Gate Overlay -->
+    <section id="passcodeGate" class="passcode-gate" role="dialog" aria-modal="true" aria-labelledby="passcodeHeading">
+      <div class="passcode-aura" aria-hidden="true"></div>
+      <div id="passcodeCard" class="passcode-card">
+        <span class="pc-star tl" aria-hidden="true">✦</span>
+        <span class="pc-star tr" aria-hidden="true">✦</span>
+        <span class="pc-star bl" aria-hidden="true">✦</span>
+        <span class="pc-star br" aria-hidden="true">✦</span>
+
+        <!-- Glowing Heart-Shaped Crystal Padlock Emblem -->
+        <div class="lock-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="lock-svg">
+            <path class="lock-shackle" d="M22 27 V20 C22 13.5 26.5 9 32 9 C37.5 9 42 13.5 42 20 V27" stroke="url(#lockStroke)" stroke-width="3.6" stroke-linecap="round" />
+            <path d="M32 54 C32 54 13 42.5 13 30.5 C13 24 18 19.5 23.8 19.5 C27.6 19.5 30.5 21.6 32 24.4 C33.5 21.6 36.4 19.5 40.2 19.5 C46 19.5 51 24 51 30.5 C51 42.5 32 54 32 54 Z" fill="url(#heartLockFill)" stroke="#ffe5f3" stroke-width="1.6" />
+            <circle cx="32" cy="34" r="3.1" fill="#fff7fb" />
+            <path d="M32 36.5 V42.5" stroke="#fff7fb" stroke-width="2.4" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="lockStroke" x1="22" y1="9" x2="42" y2="27" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fff4fa" />
+                <stop offset="100%" stop-color="#ff9ec7" />
+              </linearGradient>
+              <linearGradient id="heartLockFill" x1="15" y1="20" x2="49" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffb3d5" />
+                <stop offset="55%" stop-color="#e86ca3" />
+                <stop offset="100%" stop-color="#b8427a" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <p class="passcode-script">Merry Christmas</p>
+        <h2 id="passcodeHeading" class="passcode-title">Nhập mật khẩu nhé ✨</h2>
+        <p id="passcodeStatus" class="passcode-hint">Gợi ý: Ngày đặc biệt (dd/mm) ❤️</p>
+
+        <!-- 4 Crystal Heart PIN Indicators -->
+        <div id="pinDots" class="pin-dots" aria-label="Tiến trình nhập mật khẩu">
+          <span class="pin-heart" data-idx="0" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 20.5C12 20.5 3.5 15 3.5 9.2C3.5 6.3 5.8 4 8.6 4C10.3 4 11.4 4.9 12 6C12.6 4.9 13.7 4 15.4 4C18.2 4 20.5 6.3 20.5 9.2C20.5 15 12 20.5 12 20.5Z" /></svg>
+          </span>
+          <span class="pin-heart" data-idx="1" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 20.5C12 20.5 3.5 15 3.5 9.2C3.5 6.3 5.8 4 8.6 4C10.3 4 11.4 4.9 12 6C12.6 4.9 13.7 4 15.4 4C18.2 4 20.5 6.3 20.5 9.2C20.5 15 12 20.5 12 20.5Z" /></svg>
+          </span>
+          <span class="pin-heart" data-idx="2" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 20.5C12 20.5 3.5 15 3.5 9.2C3.5 6.3 5.8 4 8.6 4C10.3 4 11.4 4.9 12 6C12.6 4.9 13.7 4 15.4 4C18.2 4 20.5 6.3 20.5 9.2C20.5 15 12 20.5 12 20.5Z" /></svg>
+          </span>
+          <span class="pin-heart" data-idx="3" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 20.5C12 20.5 3.5 15 3.5 9.2C3.5 6.3 5.8 4 8.6 4C10.3 4 11.4 4.9 12 6C12.6 4.9 13.7 4 15.4 4C18.2 4 20.5 6.3 20.5 9.2C20.5 15 12 20.5 12 20.5Z" /></svg>
+          </span>
+        </div>
+
+        <!-- Luxury Frosted Crystal Circular Keypad -->
+        <div class="keypad" role="group" aria-label="Bàn phím nhập mật khẩu">
+          <button type="button" class="key-btn" data-key="1"><span>1</span><i>&nbsp;</i></button>
+          <button type="button" class="key-btn" data-key="2"><span>2</span><i>ABC</i></button>
+          <button type="button" class="key-btn" data-key="3"><span>3</span><i>DEF</i></button>
+          <button type="button" class="key-btn" data-key="4"><span>4</span><i>GHI</i></button>
+          <button type="button" class="key-btn" data-key="5"><span>5</span><i>JKL</i></button>
+          <button type="button" class="key-btn" data-key="6"><span>6</span><i>MNO</i></button>
+          <button type="button" class="key-btn" data-key="7"><span>7</span><i>PQRS</i></button>
+          <button type="button" class="key-btn" data-key="8"><span>8</span><i>TUV</i></button>
+          <button type="button" class="key-btn" data-key="9"><span>9</span><i>WXYZ</i></button>
+          <button type="button" class="key-btn key-action" data-action="clear" aria-label="Xóa tất cả"><span>C</span></button>
+          <button type="button" class="key-btn" data-key="0"><span>0</span><i>✦</i></button>
+          <button type="button" class="key-btn key-action" data-action="back" aria-label="Xóa một số"><span>⌫</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Act 2: Santa Claus Walks Closer & Offers Glowing Gift Box to the Screen -->
+    <section id="santaStage" class="santa-stage" aria-label="Ông già Noel mang quà tới" aria-hidden="true">
+      <div class="santa-glow-floor" aria-hidden="true"></div>
+
+      <!-- Santa Speech Bubble (appears when Santa arrives & offers gift) -->
+      <div id="santaSpeech" class="santa-speech" aria-live="polite">
+        Hô hô hô! Ông già Noel có món quà Giáng sinh tặng riêng cho em nè 🎅✨
+      </div>
+
+      <!-- Santa Claus Walking Character -->
+      <div id="santaActor" class="santa-actor">
+        <svg viewBox="0 0 220 270" fill="none" xmlns="http://www.w3.org/2000/svg" class="santa-svg">
+          <!-- Soft snowy ground shadow -->
+          <ellipse cx="110" cy="252" rx="64" ry="12" fill="rgba(255, 190, 224, 0.28)" />
+
+          <!-- Festive Gift Sack behind Santa's shoulder -->
+          <g class="santa-sack">
+            <path d="M144 128 C178 122 198 156 188 192 C180 218 150 220 138 202 Z" fill="url(#sackGrad)" stroke="#7c3e26" stroke-width="2" />
+            <path d="M150 126 Q160 112 170 122" stroke="#ffd166" stroke-width="4" stroke-linecap="round" />
+            <circle cx="174" cy="146" r="5" fill="#ff9ec7" opacity="0.8" />
+          </g>
+
+          <!-- Left & Right Animated Walking Boots -->
+          <g class="santa-leg-left">
+            <rect x="74" y="210" width="24" height="24" rx="8" fill="#c92344" />
+            <rect x="64" y="226" width="38" height="20" rx="10" fill="#1e1b24" />
+            <rect x="72" y="222" width="26" height="7" rx="3.5" fill="#ffffff" />
+          </g>
+          <g class="santa-leg-right">
+            <rect x="122" y="210" width="24" height="24" rx="8" fill="#b81d3d" />
+            <rect x="118" y="226" width="38" height="20" rx="10" fill="#1e1b24" />
+            <rect x="122" y="222" width="26" height="7" rx="3.5" fill="#ffffff" />
+          </g>
+
+          <!-- Santa Red Velvet Coat Body -->
+          <path d="M54 140 C52 110 74 96 110 96 C146 96 168 110 166 140 L174 212 C174 222 146 228 110 228 C74 228 46 222 46 212 Z" fill="url(#coatGrad)" />
+          <!-- Plush White Fur Trim Down Front & Bottom Hem -->
+          <rect x="102" y="104" width="16" height="118" rx="8" fill="#fff7fb" />
+          <path d="M44 206 Q110 222 176 206 L178 220 Q110 236 42 220 Z" fill="#fff7fb" />
+
+          <!-- Black Leather Belt & Gleaming Gold Buckle -->
+          <path d="M52 168 Q110 180 168 168 L169 183 Q110 195 51 183 Z" fill="#1d1822" />
+          <rect x="96" y="166" width="28" height="24" rx="5" fill="#ffd166" stroke="#fff4cc" stroke-width="2" />
+          <rect x="102" y="172" width="16" height="12" rx="2.5" fill="#1d1822" />
+
+          <!-- Santa Warm Smiling Face -->
+          <circle cx="110" cy="76" r="34" fill="#ffe1cf" />
+          <!-- Fluffy White Beard & Mustache -->
+          <path d="M74 78 C72 114 90 132 110 134 C130 132 148 114 146 78 C136 90 124 94 110 94 C96 94 84 90 74 78 Z" fill="url(#beardGrad)" />
+          <!-- Rosy Cheeks & Happy Twinkling Eyes -->
+          <ellipse cx="89" cy="79" rx="7.5" ry="4.6" fill="#ff9ebb" opacity="0.72" />
+          <ellipse cx="131" cy="79" rx="7.5" ry="4.6" fill="#ff9ebb" opacity="0.72" />
+          <path d="M91 69 Q97 63 103 69" stroke="#2c1d24" stroke-width="3" stroke-linecap="round" fill="none" />
+          <path d="M117 69 Q123 63 129 69" stroke="#2c1d24" stroke-width="3" stroke-linecap="round" fill="none" />
+          <!-- Round Cute Nose -->
+          <circle cx="110" cy="77" r="6.2" fill="#f79282" />
+          <circle cx="108" cy="75" r="2" fill="#ffd2c8" />
+          <!-- Mustache & Cheerful Smile -->
+          <path d="M110 84 C98 80 86 86 86 93 C94 96 104 93 110 88 C116 93 126 96 134 93 C134 86 122 80 110 84 Z" fill="#ffffff" />
+          <path d="M101 94 Q110 103 119 94" stroke="#c94b66" stroke-width="2.6" stroke-linecap="round" fill="none" />
+
+          <!-- Classic Red Santa Hat with Fluffy Trim & Pom-Pom -->
+          <path d="M73 56 C78 20 122 8 158 34 C166 40 168 48 164 56 C152 46 136 46 110 48 C92 48 80 52 73 56 Z" fill="url(#coatGrad)" />
+          <rect x="68" y="47" width="84" height="16" rx="8" fill="#ffffff" />
+          <circle class="santa-pom" cx="166" cy="52" r="10.5" fill="#ffffff" />
+
+          <!-- Left & Right Arms (swing while walking, then reach forward holding out the gift!) -->
+          <g class="santa-arm-left">
+            <path d="M62 124 C40 136 38 162 66 168" stroke="#d9264c" stroke-width="22" stroke-linecap="round" />
+            <circle cx="66" cy="168" r="11" fill="#ffffff" />
+            <circle cx="72" cy="168" r="10" fill="#e63956" />
+          </g>
+          <g class="santa-arm-right">
+            <path d="M158 124 C180 136 182 162 154 168" stroke="#d9264c" stroke-width="22" stroke-linecap="round" />
+            <circle cx="154" cy="168" r="11" fill="#ffffff" />
+            <circle cx="148" cy="168" r="10" fill="#e63956" />
+          </g>
+
+          <defs>
+            <linearGradient id="coatGrad" x1="54" y1="96" x2="168" y2="226" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f23d63" />
+              <stop offset="100%" stop-color="#b5193d" />
+            </linearGradient>
+            <linearGradient id="beardGrad" x1="110" y1="78" x2="110" y2="134" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#f7e6f0" />
+            </linearGradient>
+            <linearGradient id="sackGrad" x1="142" y1="126" x2="188" y2="212" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#c47448" />
+              <stop offset="100%" stop-color="#8a4425" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- Santa's Proffered Glowing Gift Box (reaches forward toward the screen — click to summon the Christmas tree!) -->
+      <button id="santaGiftBtn" class="santa-gift-btn" type="button" aria-label="Bấm vào hộp quà ông già Noel tặng để mở cây thông Noel">
+        <span class="santa-gift-halo" aria-hidden="true"></span>
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="santa-gift-svg">
+          <ellipse cx="60" cy="108" rx="44" ry="8" fill="rgba(255, 175, 215, 0.45)" />
+          <!-- 3D Box Body -->
+          <path d="M22 54 L60 72 L60 108 L22 90 Z" fill="url(#sgLeft)" />
+          <path d="M98 54 L60 72 L60 108 L98 90 Z" fill="url(#sgRight)" />
+          <!-- 3D Box Lid -->
+          <path d="M17 44 L60 25 L103 44 L60 63 Z" fill="url(#sgTop)" />
+          <path d="M17 44 L60 63 L60 73 L17 54 Z" fill="#fae0ec" />
+          <path d="M103 44 L60 63 L60 73 L103 54 Z" fill="#e5bdd0" />
+          <!-- Pastel Pink Satin Ribbons -->
+          <path d="M36 35 L79 54 L88 50.5 L45 31.5 Z" fill="#ff7db6" />
+          <path d="M84 35 L41 54 L32 50.5 L75 31.5 Z" fill="#ff7db6" />
+          <path d="M36 60.5 L45 64.5 L45 100.5 L36 96.5 Z" fill="#f26ca8" />
+          <path d="M84 60.5 L75 64.5 L75 100.5 L84 96.5 Z" fill="#df5896" />
+          <!-- Big Fluffy Ribbon Bow -->
+          <path d="M60 40 C45 20 26 26 37 40 C44 46 54 44 60 40 Z" fill="#ff9ec7" stroke="#ffe4f2" stroke-width="2" />
+          <path d="M60 40 C75 20 94 26 83 40 C76 46 66 44 60 40 Z" fill="#ff9ec7" stroke="#ffe4f2" stroke-width="2" />
+          <circle cx="60" cy="40" r="5.5" fill="#ffe6f3" />
+          <!-- Sparkles around gift -->
+          <path d="M18 26 L20 19 L22 26 L29 28 L22 30 L20 37 L18 30 L11 28 Z" fill="#fff4fa" class="sg-spark" />
+          <path d="M100 22 L101.6 17 L103.2 22 L108 23.6 L103.2 25.2 L101.6 30 L100 25.2 L95 23.6 Z" fill="#ffd8eb" class="sg-spark delay" />
+          <defs>
+            <linearGradient id="sgLeft" x1="22" y1="54" x2="60" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fff8fc" />
+              <stop offset="100%" stop-color="#ebd0de" />
+            </linearGradient>
+            <linearGradient id="sgRight" x1="98" y1="54" x2="60" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f4d8e7" />
+              <stop offset="100%" stop-color="#cfa5bc" />
+            </linearGradient>
+            <linearGradient id="sgTop" x1="17" y1="25" x2="103" y2="63" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#fbe1ee" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="santa-gift-cta">Bấm vào hộp quà để mở nhé 🎁</span>
+      </button>
+    </section>
 
     <!-- Subtle Top-Right Controls -->
     <div class="top-controls" role="toolbar" aria-label="Điều khiển hiệu ứng">
