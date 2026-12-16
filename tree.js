@@ -62,6 +62,18 @@
     "rgba(138, 66, 108, 0.12)",
     24
   );
+  const SPRITE_GOLD_BRIGHT = makeGlowSprite(
+    "rgba(255, 253, 232, 1)",
+    "rgba(255, 224, 118, 0.92)",
+    "rgba(255, 176, 36, 0.28)",
+    28
+  );
+  const SPRITE_GOLD = makeGlowSprite(
+    "rgba(255, 244, 188, 0.96)",
+    "rgba(255, 202, 74, 0.82)",
+    "rgba(235, 148, 18, 0.2)",
+    26
+  );
 
   // Timeline constants (ms) matching the cinematic TikTok sequence
   const T_GIFT_SHAKE = 1050;
@@ -240,9 +252,9 @@
         ringY: 0.012 + (rand() - 0.5) * 0.012,
         ringZ: Math.sin(haloAng) * haloR,
         isOutline,
-        size: isOutline ? 4.2 + rand() * 2.8 : 2.5 + rand() * 2.6,
+        size: isOutline ? 4.4 + rand() * 2.8 : 2.6 + rand() * 2.6,
         phase: rand() * Math.PI * 2,
-        sprite: isOutline ? (rand() > 0.3 ? SPRITE_WHITE : SPRITE_PINK) : SPRITE_PINK,
+        sprite: isOutline ? (rand() > 0.3 ? SPRITE_GOLD_BRIGHT : SPRITE_GOLD) : SPRITE_GOLD,
       });
     }
   }
@@ -481,20 +493,20 @@
 
       if (prev) {
         const isFront = p.depth >= -0.08;
-        const alpha = isFront ? 0.86 : 0.24;
-        const width = (isFront ? 3.8 : 2.1) * p.scale * (1 - f * 0.35);
+        const alpha = isFront ? 0.9 : 0.28;
+        const width = (isFront ? 4.0 : 2.2) * p.scale * (1 - f * 0.32);
 
-        // Soft pink outer ribbon bloom
-        ctx.strokeStyle = `rgba(255, 162, 208, ${alpha * 0.55})`;
-        ctx.lineWidth = width * 2.9;
+        // Soft luminous warm-gold outer ribbon bloom
+        ctx.strokeStyle = `rgba(255, 192, 52, ${alpha * 0.62})`;
+        ctx.lineWidth = width * 3.1;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(prev.sx, prev.sy);
         ctx.lineTo(p.sx, p.sy);
         ctx.stroke();
 
-        // Crisp pearlescent white-pink core
-        ctx.strokeStyle = `rgba(255, 244, 250, ${alpha})`;
+        // Crisp champagne-gold glowing core
+        ctx.strokeStyle = `rgba(255, 248, 206, ${alpha})`;
         ctx.lineWidth = width;
         ctx.beginPath();
         ctx.moveTo(prev.sx, prev.sy);
@@ -504,14 +516,14 @@
       prev = p;
     }
 
-    // Dazzling leading light comet head while ribbon is actively tracing
+    // Dazzling warm-gold leading starlight comet head while ribbon is tracing
     if (progress < 0.995 && prev) {
-      const headR = 34 * prev.scale;
+      const headR = 36 * prev.scale;
       const hg = ctx.createRadialGradient(prev.sx, prev.sy, 0, prev.sx, prev.sy, headR);
       hg.addColorStop(0, "#ffffff");
-      hg.addColorStop(0.28, "rgba(255, 205, 232, 0.95)");
-      hg.addColorStop(0.65, "rgba(255, 138, 196, 0.4)");
-      hg.addColorStop(1, "rgba(255, 138, 196, 0)");
+      hg.addColorStop(0.28, "rgba(255, 232, 138, 0.96)");
+      hg.addColorStop(0.65, "rgba(255, 186, 46, 0.45)");
+      hg.addColorStop(1, "rgba(255, 170, 24, 0)");
       ctx.fillStyle = hg;
       ctx.beginPath();
       ctx.arc(prev.sx, prev.sy, headR, 0, Math.PI * 2);
@@ -535,13 +547,13 @@
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
 
-    // Soft ambient heart halo glow behind topper
+    // Soft warm golden halo glow behind heart topper
     const centerP = project3D(0, apexY + 0.016, 0, metrics, 0);
-    const glowR = 54 * centerP.scale * haloAppear * pulse;
+    const glowR = 58 * centerP.scale * haloAppear * pulse;
     const hg = ctx.createRadialGradient(centerP.sx, centerP.sy, 2, centerP.sx, centerP.sy, glowR);
-    hg.addColorStop(0, `rgba(255, 235, 246, ${0.42 * morphP})`);
-    hg.addColorStop(0.45, `rgba(255, 150, 202, ${0.26 * haloAppear})`);
-    hg.addColorStop(1, "rgba(255, 120, 185, 0)");
+    hg.addColorStop(0, `rgba(255, 248, 206, ${0.46 * morphP})`);
+    hg.addColorStop(0.45, `rgba(255, 202, 74, ${0.32 * haloAppear})`);
+    hg.addColorStop(1, "rgba(255, 170, 24, 0)");
     ctx.fillStyle = hg;
     ctx.beginPath();
     ctx.arc(centerP.sx, centerP.sy, glowR, 0, Math.PI * 2);
