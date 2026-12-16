@@ -1,0 +1,982 @@
+/* ==========================================================================
+   Merry Christmas Tree — Midnight Winter Night & Floating Photo Memories
+   ========================================================================== */
+
+:root {
+  --sky-top: #04091b;
+  --sky-mid: #08132e;
+  --sky-bottom: #0f2149;
+  --emerald-card: rgba(6, 36, 26, 0.88);
+  --emerald-border: rgba(173, 224, 195, 0.34);
+  --cream-gold: #f4e6c4;
+  --soft-mint: #e8f5ee;
+  --warm-gold: #ffd97d;
+  --pill-bg: rgba(255, 255, 255, 0.92);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sky-top);
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #ffffff;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Main Full-Viewport Scene */
+.scene {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 62%, #112a54 0%, #091533 48%, #04091b 100%);
+  transition: filter 0.45s ease;
+}
+
+.scene.is-blurred {
+  filter: blur(7px) brightness(0.76);
+}
+
+/* Fullscreen Background & Butterfly Canvases */
+.sky-canvas,
+.butterfly-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sky-canvas {
+  z-index: 1;
+}
+
+.butterfly-canvas {
+  z-index: 8;
+}
+
+/* Subtle Top-Right Mini Controls */
+.top-controls {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.mini-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(12, 26, 56, 0.56);
+  backdrop-filter: blur(8px);
+  color: rgba(240, 248, 255, 0.86);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.mini-pill:hover {
+  transform: translateY(-1px);
+  background: rgba(24, 48, 94, 0.78);
+  border-color: rgba(255, 217, 125, 0.45);
+}
+
+.mini-pill.is-active {
+  background: rgba(30, 88, 66, 0.72);
+  border-color: rgba(132, 238, 178, 0.55);
+  color: #ffffff;
+}
+
+.mini-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   Floating Sky Photos Layer (user's 4 photos drifting into the night sky)
+   ========================================================================== */
+.floating-photos-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sky-photo-card {
+  position: absolute;
+  width: clamp(82px, 8.2vw, 126px);
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 3px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.65), rgba(255, 233, 184, 0.32));
+  box-shadow:
+    0 0 22px rgba(255, 240, 200, 0.32),
+    0 12px 28px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: filter 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sky-photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 7px;
+  display: block;
+}
+
+.sky-photo-card:hover {
+  box-shadow:
+    0 0 32px rgba(255, 235, 168, 0.72),
+    0 14px 32px rgba(0, 0, 0, 0.65);
+  filter: brightness(1.07);
+  z-index: 25 !important;
+}
+
+/* Soft dreamy sheen overlay */
+.sky-photo-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, transparent 45%, rgba(255, 224, 150, 0.12) 100%);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Center Christmas Tree Stage
+   ========================================================================== */
+.tree-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: clamp(44px, 6.2vh, 76px);
+  pointer-events: none;
+}
+
+.tree-wrapper {
+  position: relative;
+  width: min(86vw, 540px);
+  height: min(80vh, 660px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.tree-aura {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  width: 96%;
+  height: 86%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(66, 222, 134, 0.28) 0%,
+    rgba(42, 178, 108, 0.14) 38%,
+    rgba(16, 62, 74, 0.04) 65%,
+    transparent 82%
+  );
+  filter: blur(22px);
+  animation: auraPulse 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes auraPulse {
+  0%, 100% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.98); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+}
+
+.tree-canvas {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 0 24px rgba(82, 232, 148, 0.24));
+}
+
+/* Photos Nestled Right onto the Tree Branches (matching video 13s & 44s) */
+.tree-photos-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.tree-photo-ornament {
+  position: absolute;
+  width: clamp(46px, 5.2vw, 66px);
+  aspect-ratio: 3 / 4;
+  border-radius: 7px;
+  padding: 2.5px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.92), rgba(255, 225, 160, 0.75));
+  box-shadow:
+    0 0 14px rgba(255, 240, 190, 0.55),
+    0 6px 14px rgba(0, 0, 0, 0.48);
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  animation: ornamentSway var(--dur, 4.2s) ease-in-out infinite;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.tree-photo-ornament img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 5px;
+  display: block;
+}
+
+.tree-photo-ornament:hover {
+  transform: translate(-50%, -50%) rotate(0deg) scale(1.24);
+  box-shadow:
+    0 0 24px rgba(255, 238, 175, 0.92),
+    0 10px 22px rgba(0, 0, 0, 0.6);
+  z-index: 20;
+}
+
+@keyframes ornamentSway {
+  0%, 100% {
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(0);
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(calc(var(--rot, 0deg) + 2.4deg)) translateY(-4px);
+  }
+}
+
+/* ==========================================================================
+   Floating Frosted Wish Bubbles (matching video 7s, 13s, 40s, 44s)
+   ========================================================================== */
+.wish-bubbles-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.wish-bubble {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.93);
+  color: #1f3349;
+  font-size: clamp(11px, 1.1vw, 13px);
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow:
+    0 6px 18px rgba(4, 14, 34, 0.34),
+    0 0 12px rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  transform: translate(-50%, -50%);
+  animation: bubbleFloat var(--bdur, 4.5s) ease-in-out var(--bdelay, 0s) infinite;
+}
+
+.wish-bubble .heart {
+  color: #e63956;
+}
+
+@keyframes bubbleFloat {
+  0%, 100% {
+    transform: translate(-50%, -50%) translateY(0px) scale(0.98);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(-9px) scale(1.03);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   Tree Base: Cute Snowmen & Clickable Gift Boxes
+   ========================================================================== */
+.tree-base {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(2px, 0.8vw, 10px);
+  width: clamp(260px, 68%, 380px);
+  pointer-events: none;
+}
+
+.snowman {
+  width: clamp(54px, 10vw, 76px);
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 10px rgba(10, 24, 52, 0.22));
+  transform-origin: bottom center;
+}
+
+.snowman-left {
+  animation: snowmanSway 4.2s ease-in-out infinite;
+}
+
+.snowman-right {
+  animation: snowmanSway 4.6s ease-in-out 0.8s infinite reverse;
+}
+
+@keyframes snowmanSway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+.gifts-cluster {
+  position: relative;
+  width: clamp(150px, 34vw, 224px);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+  filter: drop-shadow(0 6px 14px rgba(10, 22, 46, 0.32));
+}
+
+.gifts-cluster:hover {
+  transform: scale(1.07) translateY(-3px);
+  filter: drop-shadow(0 0 18px rgba(255, 224, 130, 0.65));
+}
+
+.gifts-cluster:active {
+  transform: scale(0.98);
+}
+
+.gifts-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.gift-sparkle {
+  transform-origin: center;
+  animation: twinkleStar 2.2s ease-in-out infinite;
+}
+
+.gift-sparkle.delay {
+  animation-delay: 1.1s;
+}
+
+@keyframes twinkleStar {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* ==========================================================================
+   Snowy Ground & Bottom Prompt
+   ========================================================================== */
+.snow-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(68px, 11.5vh, 118px);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.snow-hill-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.snow-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(14px, 2.4vh, 24px);
+  transform: translateX(-50%);
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: #365173;
+  font-family: inherit;
+  font-size: clamp(12.5px, 1.2vw, 14.5px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 999px;
+  transition: color 0.2s ease, transform 0.2s ease;
+  animation: promptPulse 2.6s ease-in-out infinite;
+}
+
+.snow-prompt:hover {
+  color: #d62849;
+  transform: translateX(-50%) scale(1.05);
+}
+
+@keyframes promptPulse {
+  0%, 100% { opacity: 0.78; }
+  50% { opacity: 1; }
+}
+
+/* ==========================================================================
+   Bottom-Left Frosted White "Play Music" Pill Button (matching video)
+   ========================================================================== */
+.music-pill {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: var(--pill-bg);
+  color: #2b3c52;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(6, 18, 42, 0.22);
+  transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.music-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(6, 18, 42, 0.3);
+  background: #ffffff;
+}
+
+.music-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff5c7c, #e63956);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(230, 57, 86, 0.45);
+}
+
+.music-pill .eq-bars {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.music-pill .eq-bars i {
+  display: block;
+  width: 2.5px;
+  background: #ffffff;
+  border-radius: 2px;
+  animation: eqBounce 0.7s ease-in-out infinite alternate;
+}
+
+.music-pill .eq-bars i:nth-child(1) { height: 5px; animation-delay: 0s; }
+.music-pill .eq-bars i:nth-child(2) { height: 10px; animation-delay: 0.2s; }
+.music-pill .eq-bars i:nth-child(3) { height: 7px; animation-delay: 0.4s; }
+
+.music-pill.is-playing .music-note {
+  display: none;
+}
+
+.music-pill.is-playing .eq-bars {
+  display: inline-flex;
+}
+
+@keyframes eqBounce {
+  0% { transform: scaleY(0.4); }
+  100% { transform: scaleY(1.1); }
+}
+
+/* ==========================================================================
+   Dark-Emerald Glassmorphism Letter Modal (matching video 8s-11s)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 10, 24, 0.48);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.38s ease, visibility 0.38s ease;
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.letter-card {
+  position: relative;
+  width: min(92vw, 480px);
+  min-height: 268px;
+  padding: 34px 32px 28px;
+  border-radius: 16px;
+  background: var(--emerald-card);
+  border: 1px solid var(--emerald-border);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.56),
+    inset 0 0 36px rgba(92, 214, 150, 0.08);
+  backdrop-filter: blur(14px);
+  color: var(--soft-mint);
+  transform: translateY(16px) scale(0.95);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-backdrop.is-open .letter-card {
+  transform: translateY(0) scale(1);
+}
+
+.letter-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(244, 230, 196, 0.8);
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.letter-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.letter-title {
+  text-align: center;
+  font-family: "Cormorant Garamond", "Be Vietnam Pro", Georgia, serif;
+  font-size: clamp(26px, 4vw, 32px);
+  font-weight: 700;
+  color: var(--cream-gold);
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 14px rgba(244, 230, 196, 0.26);
+}
+
+.letter-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px auto 18px;
+  width: 68%;
+  color: rgba(244, 230, 196, 0.65);
+  font-size: 12px;
+}
+
+.letter-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(244, 230, 196, 0.42), transparent);
+}
+
+.letter-divider i {
+  font-style: normal;
+}
+
+.letter-body {
+  font-size: clamp(14.5px, 1.6vw, 16px);
+  line-height: 1.78;
+  color: #ebf6ef;
+  min-height: 112px;
+  white-space: pre-wrap;
+  text-align: left;
+  font-weight: 400;
+}
+
+.letter-body.is-typing::after {
+  content: "|";
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--cream-gold);
+  animation: blinkCursor 0.75s step-end infinite;
+}
+
+@keyframes blinkCursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.letter-footer {
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
+}
+
+.letter-btn {
+  padding: 9px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 230, 196, 0.45);
+  background: rgba(244, 230, 196, 0.14);
+  color: var(--cream-gold);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.22s ease, transform 0.2s ease, box-shadow 0.22s ease;
+}
+
+.letter-btn:hover {
+  background: rgba(244, 230, 196, 0.25);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+/* ==========================================================================
+   Photo Lightbox Modal
+   ========================================================================== */
+.lightbox-backdrop {
+  background: rgba(3, 8, 20, 0.76);
+  backdrop-filter: blur(10px);
+}
+
+.lightbox-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: min(92vw, 560px);
+  max-height: 90vh;
+}
+
+.lightbox-frame {
+  padding: 10px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(248, 236, 210, 0.88));
+  box-shadow:
+    0 0 42px rgba(255, 232, 168, 0.32),
+    0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.lightbox-frame img {
+  display: block;
+  max-width: min(82vw, 480px);
+  max-height: 70vh;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.lightbox-caption {
+  margin-top: 14px;
+  font-size: 14.5px;
+  color: var(--cream-gold);
+  text-align: center;
+  font-weight: 500;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  z-index: 5;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(12, 24, 48, 0.88);
+  color: #ffffff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.lightbox-close:hover {
+  background: #e63956;
+  transform: scale(1.08);
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 46%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(10, 22, 46, 0.72);
+  color: #ffffff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.lightbox-nav:hover {
+  background: rgba(255, 217, 125, 0.26);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.lightbox-nav.prev { left: -56px; }
+.lightbox-nav.next { right: -56px; }
+
+/* ==========================================================================
+   Edit Wish Form Modal
+   ========================================================================== */
+.edit-card {
+  width: min(92vw, 440px);
+}
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: rgba(244, 230, 196, 0.9);
+}
+
+.edit-field input,
+.edit-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(173, 224, 195, 0.32);
+  background: rgba(2, 20, 14, 0.65);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  outline: none;
+  resize: vertical;
+}
+
+.edit-field input:focus,
+.edit-field textarea:focus {
+  border-color: var(--warm-gold);
+}
+
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.edit-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.edit-btn:hover {
+  transform: translateY(-1px);
+}
+
+.edit-btn.secondary {
+  background: rgba(255, 255, 255, 0.12);
+  color: #d6ebe0;
+}
+
+.edit-btn.primary {
+  background: linear-gradient(135deg, #f4d06f, #e5aa3d);
+  color: #1c2a1f;
+}
+
+/* ==========================================================================
+   Christmas Tree Entrance Reveal Choreography States
+   ========================================================================== */
+.scene.is-intro .tree-aura {
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+.scene.intro-tree-lit .tree-aura {
+  opacity: 0.9;
+}
+
+.scene.is-intro .gifts-cluster,
+.scene.is-intro .snowman-left,
+.scene.is-intro .snowman-right {
+  opacity: 0;
+  transform: translateY(30px) scale(0.35);
+  transition:
+    opacity 0.65s ease,
+    transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.scene.intro-base-shown .gifts-cluster {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.scene.intro-base-shown .snowman-left {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition-delay: 0.14s;
+}
+
+.scene.intro-base-shown .snowman-right {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition-delay: 0.24s;
+}
+
+.scene.is-intro .wish-bubbles-layer {
+  opacity: 0;
+  transform: translateY(14px) scale(0.9);
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scene.intro-bubbles-shown .wish-bubbles-layer {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.scene.is-intro .tree-photo-ornament {
+  opacity: 0;
+  scale: 0.2;
+  transition:
+    opacity 0.55s ease var(--intro-delay, 0s),
+    scale 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) var(--intro-delay, 0s),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+.scene.intro-photos-shown .tree-photo-ornament {
+  opacity: 1;
+  scale: 1;
+}
+
+.scene.is-intro .snow-prompt {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.scene.intro-base-shown .snow-prompt {
+  opacity: 0.9;
+}
+
+/* ==========================================================================
+   Click Sparkle Particles
+   ========================================================================== */
+.click-spark {
+  position: fixed;
+  pointer-events: none;
+  z-index: 60;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff5c4;
+  box-shadow: 0 0 10px #ffd97d;
+  animation: sparkFly 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sparkFly {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+@media (max-width: 720px) {
+  .top-controls {
+    top: 12px;
+    right: 12px;
+    gap: 6px;
+  }
+
+  .mini-pill {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  .mini-label {
+    display: none;
+  }
+
+  .mini-icon {
+    font-size: 15px;
+  }
+
+  .tree-wrapper {
+    width: 96vw;
+    height: min(76vh, 540px);
+  }
+
+  .lightbox-nav.prev { left: 8px; }
+  .lightbox-nav.next { right: 8px; }
+
+  .music-pill {
+    left: 12px;
+    bottom: 12px;
+    padding: 6px 13px 6px 8px;
+    font-size: 12px;
+  }
+}
