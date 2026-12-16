@@ -1,14 +1,14 @@
 /**
- * Interactive Christmas Tree Website Controller
- * - Places all 4 user photos both on the tree branches and floating/drifting in the starry night sky
- * - Floating frosted wish bubbles around the lower tree (matching TikTok video)
- * - Dark-emerald glassmorphism modal with typewriter Vietnamese greeting ("Chào Công Chúa")
- * - Full-resolution photo lightbox + click sparkle bursts + greeting customizer
+ * Interactive Sakura-Pink Christmas Tree Website Controller
+ * - Synchronized `✦ noel.js` live-typed code panel matching TikTok video stages
+ * - 4 User Photos falling randomly from high above like dreamy sakura snow cards
+ * - 2 Cute Penguins (1 tall + 1 short) running in a 3D orbit around the tree base
+ * - Velvet blush-plum typewriter letter modal + photo lightbox + greeting editor
  */
 
 (function () {
   /* ========================================================================
-     1. USER PHOTOS & DEFAULT WISHES
+     1. USER PHOTOS & DEFAULT GREETING
      ======================================================================== */
   const USER_PHOTOS = [
     {
@@ -25,29 +25,29 @@
     },
     {
       src: "images/photo4.jpg",
-      caption: "Giáng sinh an lành và mãi rạng rỡ nhé 🎄",
+      caption: "Giáng sinh an lành và mãi rạng rỡ nhé 🌸",
     },
   ];
 
   const DEFAULT_GREETING = {
+    recipient: "Công Chúa",
     title: "Chào Công Chúa",
     message:
       "Noel này chẳng ước gì cao sang, chỉ mong những mùa đông sau này, khi gió lạnh ùa về, người nắm chặt tay anh vẫn luôn là em. Chúc em một đêm Giáng sinh ngọt ngào như chính nụ cười của em vậy. Yêu em! ❤️",
   };
 
-  const WISH_BUBBLES = [
-    { text: "Merry Christmas 🎄", x: "66%", y: "77%", dur: "4.4s", delay: "0s" },
-    { text: "Giáng sinh an lành ❄️", x: "35%", y: "80%", dur: "4.9s", delay: "0.7s" },
-    { text: "Chúc em mãi hạnh phúc", heart: true, x: "64%", y: "86%", dur: "5.2s", delay: "1.3s" },
-    { text: "Mùa Noel ấm áp ✨", x: "38%", y: "88%", dur: "4.6s", delay: "0.4s" },
-  ];
-
-  const STORAGE_KEY = "merry_christmas_greeting_v1";
+  const STORAGE_KEY = "sakura_christmas_greeting_v2";
 
   function loadGreeting() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved && saved.title && saved.message) return saved;
+      if (saved && saved.title && saved.message) {
+        return {
+          recipient: saved.recipient || DEFAULT_GREETING.recipient,
+          title: saved.title,
+          message: saved.message,
+        };
+      }
     } catch (_) {
       // ignore storage errors
     }
@@ -68,13 +68,15 @@
      2. DOM REFERENCES
      ======================================================================== */
   const sceneEl = document.getElementById("scene");
-  const treeCanvas = document.getElementById("treeCanvas");
-  const treePhotosLayer = document.getElementById("treePhotosLayer");
-  const floatingPhotosLayer = document.getElementById("floatingPhotosLayer");
-  const wishBubblesLayer = document.getElementById("wishBubblesLayer");
-  const giftsTrigger = document.getElementById("giftsTrigger");
+  const codeLinesEl = document.getElementById("codeLines");
+  const heroGreetingEl = document.getElementById("heroGreeting");
+  const heroRecipientEl = document.getElementById("heroRecipient");
+  const fallingPhotosLayer = document.getElementById("fallingPhotosLayer");
+
+  const treeStageAnchor = document.getElementById("treeStageAnchor");
+  const treeClickZone = document.getElementById("treeClickZone");
+  const giftTrigger = document.getElementById("giftTrigger");
   const snowPrompt = document.getElementById("snowPrompt");
-  const treeWrapper = document.getElementById("treeWrapper");
   const penguinTallEl = document.getElementById("penguinTall");
   const penguinShortEl = document.getElementById("penguinShort");
 
@@ -82,8 +84,7 @@
   const musicBtnLabel = document.getElementById("musicBtnLabel");
 
   const replayIntroBtn = document.getElementById("replayIntroBtn");
-  const toggleButterfliesBtn = document.getElementById("toggleButterfliesBtn");
-  const bloomPhotosBtn = document.getElementById("bloomPhotosBtn");
+  const dropPhotosBtn = document.getElementById("dropPhotosBtn");
   const editWishBtn = document.getElementById("editWishBtn");
 
   // Letter Modal
@@ -105,185 +106,254 @@
   const editModal = document.getElementById("editModal");
   const closeEditBtn = document.getElementById("closeEditBtn");
   const editWishForm = document.getElementById("editWishForm");
+  const inputRecipient = document.getElementById("inputRecipient");
   const inputTitle = document.getElementById("inputTitle");
   const inputMessage = document.getElementById("inputMessage");
   const resetWishBtn = document.getElementById("resetWishBtn");
 
   /* ========================================================================
-     3. RENDER TREE PHOTO ORNAMENTS & FLOATING WISH BUBBLES
+     3. LIVE-TYPED `✦ noel.js` CODE PANEL (synchronized with entrance stages)
      ======================================================================== */
-  // Coordinates nestled cleanly inside the Christmas tree silhouette (matching video 13s & 44s)
-  const TREE_PHOTO_SLOTS = [
-    { left: "48%", top: "40%", rot: "-6deg", dur: "4.2s" },
-    { left: "40%", top: "58%", rot: "-9deg", dur: "4.7s" },
-    { left: "60%", top: "56%", rot: "8deg", dur: "4.4s" },
-    { left: "51%", top: "71%", rot: "4deg", dur: "5.0s" },
-  ];
+  let codeTypeTimers = [];
 
-  function renderTreePhotos() {
-    treePhotosLayer.innerHTML = "";
-    USER_PHOTOS.forEach((photo, idx) => {
-      const slot = TREE_PHOTO_SLOTS[idx % TREE_PHOTO_SLOTS.length];
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "tree-photo-ornament";
-      card.style.left = slot.left;
-      card.style.top = slot.top;
-      card.style.setProperty("--rot", slot.rot);
-      card.style.setProperty("--dur", slot.dur);
-      card.style.setProperty("--intro-delay", `${idx * 0.11}s`);
-      card.setAttribute("aria-label", `Xem ảnh ${idx + 1}`);
-      card.innerHTML = `<img src="${photo.src}" alt="${photo.caption}" loading="eager" />`;
-      card.addEventListener("click", (e) => {
-        e.stopPropagation();
-        spawnSparkles(e.clientX, e.clientY, 12);
-        openLightbox(idx);
-      });
-      treePhotosLayer.appendChild(card);
-    });
+  function getCodeScript() {
+    return [
+      { ln: 1, text: "// Christmas Eve", comment: true, atMs: 120 },
+      { ln: 2, text: "const tree = new Pine();", atMs: 520 },
+      { ln: 3, text: "", atMs: 920 },
+      { ln: 4, text: "const light = gift.open();", atMs: 1050 },
+      { ln: 5, text: "await light.spiral();", atMs: 1800 },
+      { ln: 6, text: "const dust = light.scatter();", atMs: 2550 },
+      { ln: 7, text: "await dust.gather();", atMs: 3650 },
+      { ln: 8, text: "", atMs: 4450 },
+      { ln: 9, text: "tree.formFrom(dust);", atMs: 4750 },
+      { ln: 10, text: "", atMs: 7200 },
+      { ln: 11, text: "await dust.trace(ribbon);", atMs: 7650 },
+      { ln: 12, text: "tree.tip = heart(dust);", atMs: 10600 },
+      { ln: 13, text: 'write("Merry Christmas");', atMs: 11850 },
+      { ln: 14, text: `send("${currentGreeting.recipient}");`, atMs: 12450 },
+    ];
   }
 
-  function renderWishBubbles() {
-    wishBubblesLayer.innerHTML = "";
-    WISH_BUBBLES.forEach((item) => {
-      const pill = document.createElement("div");
-      pill.className = "wish-bubble";
-      pill.style.left = item.x;
-      pill.style.top = item.y;
-      pill.style.setProperty("--bdur", item.dur);
-      pill.style.setProperty("--bdelay", item.delay);
-      pill.innerHTML = item.heart
-        ? `<span>${item.text}</span><span class="heart">❤️</span>`
-        : `<span>${item.text}</span>`;
-      wishBubblesLayer.appendChild(pill);
+  function clearCodeTimers() {
+    codeTypeTimers.forEach((id) => clearTimeout(id));
+    codeTypeTimers = [];
+  }
+
+  function startCodeTyping() {
+    clearCodeTimers();
+    codeLinesEl.innerHTML = "";
+    const script = getCodeScript();
+
+    let activeCursor = null;
+
+    script.forEach((entry) => {
+      const tid = window.setTimeout(() => {
+        if (activeCursor) activeCursor.remove();
+
+        const row = document.createElement("div");
+        row.className = "code-line";
+
+        const lnSpan = document.createElement("span");
+        lnSpan.className = "code-ln";
+        lnSpan.textContent = String(entry.ln);
+
+        const textSpan = document.createElement("span");
+        textSpan.className = entry.comment ? "code-text is-comment" : "code-text";
+
+        const cursor = document.createElement("span");
+        cursor.className = "code-cursor";
+        activeCursor = cursor;
+
+        row.appendChild(lnSpan);
+        row.appendChild(textSpan);
+        row.appendChild(cursor);
+        codeLinesEl.appendChild(row);
+
+        const chars = Array.from(entry.text);
+        if (chars.length === 0) return;
+
+        chars.forEach((ch, ci) => {
+          const cid = window.setTimeout(() => {
+            textSpan.textContent += ch;
+          }, ci * 28);
+          codeTypeTimers.push(cid);
+        });
+      }, entry.atMs);
+      codeTypeTimers.push(tid);
     });
   }
 
   /* ========================================================================
-     4. SKY-FLOATING USER PHOTOS (matching video 13s & 44s)
-     Each of the 4 photos rises & floats gracefully around the tree in the sky
+     4. RANDOMLY FALLING USER PHOTOS FROM HIGH ABOVE
+     All 4 user photos drift down randomly across the starry sky & loop gently
      ======================================================================== */
-  // Target anchor regions framing the Christmas tree on left, upper-left, upper-right, right
-  const SKY_SLOTS = [
-    { xPct: 0.20, yPct: 0.34, rot: -8, floatAmpY: 16, floatAmpX: 10, phase: 0.0 },
-    { xPct: 0.78, yPct: 0.24, rot: 7, floatAmpY: 14, floatAmpX: 12, phase: 1.5 },
-    { xPct: 0.16, yPct: 0.67, rot: 6, floatAmpY: 15, floatAmpX: 9, phase: 3.1 },
-    { xPct: 0.83, yPct: 0.56, rot: -6, floatAmpY: 18, floatAmpX: 11, phase: 4.5 },
-  ];
+  const fallingPhotos = [];
+  let fallingActive = false;
+  let lastFallFrame = performance.now();
 
-  const skyPhotoState = [];
-
-  function initSkyPhotos() {
-    floatingPhotosLayer.innerHTML = "";
-    skyPhotoState.length = 0;
-
-    USER_PHOTOS.forEach((photo, idx) => {
-      const slot = SKY_SLOTS[idx % SKY_SLOTS.length];
-      const el = document.createElement("div");
-      el.className = "sky-photo-card";
-      el.setAttribute("role", "button");
-      el.setAttribute("tabindex", "0");
-      el.setAttribute("aria-label", `Mở ảnh ${idx + 1}`);
-      el.innerHTML = `<img src="${photo.src}" alt="${photo.caption}" loading="eager" />`;
-
-      const openThis = (e) => {
-        e.stopPropagation();
-        const rect = el.getBoundingClientRect();
-        spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
-        openLightbox(idx);
-      };
-
-      el.addEventListener("click", openThis);
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openThis(e);
-        }
-      });
-
-      floatingPhotosLayer.appendChild(el);
-      skyPhotoState.push({
-        el,
-        slot,
-        idx,
-        progress: 0, // 0 = emerging from tree center, 1 = orbiting gently at sky anchor
-        delayMs: 350 + idx * 240,
-        startTime: performance.now(),
-      });
-    });
+  function pickRandomFallX(vw) {
+    // Pick random X across the screen, gently preferring left & right sides so the center tree shines clearly
+    const band = Math.random();
+    if (vw < 720) {
+      return band < 0.5
+        ? vw * (0.09 + Math.random() * 0.28)
+        : vw * (0.63 + Math.random() * 0.28);
+    }
+    if (band < 0.44) {
+      return vw * (0.08 + Math.random() * 0.25); // Left sky
+    }
+    if (band < 0.88) {
+      return vw * (0.67 + Math.random() * 0.25); // Right sky
+    }
+    return vw * (0.34 + Math.random() * 0.32); // Occasional dreamy drift across upper center
   }
 
-  function triggerPhotoBloom() {
-    const now = performance.now();
-    skyPhotoState.forEach((item, idx) => {
-      item.progress = 0;
-      item.delayMs = idx * 180;
-      item.startTime = now;
-    });
-    // Celebratory sparkles from tree center
-    const cx = window.innerWidth * 0.5;
-    const cy = window.innerHeight * 0.48;
-    spawnSparkles(cx, cy, 24);
-  }
-
-  function easeOutCubic(x) {
-    return 1 - Math.pow(1 - x, 3);
-  }
-
-  function updateSkyPhotos(now) {
+  function createFallingPhoto(photoIdx, staggerDelayMs = 0, extraBurst = false) {
+    const photo = USER_PHOTOS[photoIdx];
     const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const isNarrow = vw < 680;
 
-    // Origin near middle of Christmas tree
-    const originX = vw * 0.5;
-    const originY = vh * 0.56;
+    const el = document.createElement("div");
+    el.className = "falling-photo-card";
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-label", `Xem ảnh ${photoIdx + 1}`);
+    el.innerHTML = `<img src="${photo.src}" alt="${photo.caption}" loading="eager" />`;
 
-    for (let i = 0; i < skyPhotoState.length; i++) {
-      const item = skyPhotoState[i];
-      const elapsed = now - item.startTime - item.delayMs;
+    const openThis = (e) => {
+      e.stopPropagation();
+      const rect = el.getBoundingClientRect();
+      spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
+      openLightbox(photoIdx);
+    };
 
-      if (elapsed < 0) {
-        item.el.style.opacity = "0";
-        continue;
+    el.addEventListener("click", openThis);
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openThis(e);
       }
+    });
 
-      const bloomDur = 1450;
-      const rawP = Math.min(1, elapsed / bloomDur);
-      const eased = easeOutCubic(rawP);
+    fallingPhotosLayer.appendChild(el);
 
-      // Keep photos nicely visible even on narrow mobile screens
-      let targetX = vw * item.slot.xPct;
-      let targetY = vh * item.slot.yPct;
-      if (isNarrow) {
-        targetX = item.slot.xPct < 0.5 ? vw * 0.15 : vw * 0.85;
-        targetY = vh * (0.22 + Math.floor(i / 2) * 0.36);
-      }
+    const item = {
+      el,
+      photoIdx,
+      baseX: pickRandomFallX(vw),
+      y: -150 - Math.random() * 260,
+      speedY: 42 + Math.random() * 34, // Gentle dreamy fall (px/sec)
+      swayAmp: 16 + Math.random() * 26,
+      swaySpeed: 0.7 + Math.random() * 0.75,
+      swayPhase: Math.random() * Math.PI * 2,
+      baseRot: (Math.random() - 0.5) * 26,
+      rotAmp: 4 + Math.random() * 6,
+      scale: 0.84 + Math.random() * 0.24,
+      delayUntil: performance.now() + staggerDelayMs,
+      oneShot: extraBurst,
+      hovered: false,
+    };
 
+    el.addEventListener("mouseenter", () => {
+      item.hovered = true;
+    });
+    el.addEventListener("mouseleave", () => {
+      item.hovered = false;
+    });
+
+    fallingPhotos.push(item);
+    return item;
+  }
+
+  function resetFallingPhotoToTop(item) {
+    const vw = window.innerWidth;
+    item.baseX = pickRandomFallX(vw);
+    item.y = -150 - Math.random() * 180;
+    item.speedY = 42 + Math.random() * 34;
+    item.swayAmp = 16 + Math.random() * 26;
+    item.swayPhase = Math.random() * Math.PI * 2;
+    item.baseRot = (Math.random() - 0.5) * 26;
+    item.scale = 0.84 + Math.random() * 0.24;
+  }
+
+  function startPhotoShower() {
+    fallingActive = true;
+    if (fallingPhotos.length > 0) return;
+
+    // 2 gentle waves of all 4 user photos (8 drifting photo cards total) staggered randomly from high above
+    const order = [0, 1, 2, 3, 2, 0, 3, 1];
+    order.forEach((photoIdx, i) => {
+      createFallingPhoto(photoIdx, i * 1150, false);
+    });
+  }
+
+  function clearFallingPhotos() {
+    fallingActive = false;
+    fallingPhotos.forEach((p) => p.el.remove());
+    fallingPhotos.length = 0;
+  }
+
+  function triggerExtraPhotoDrop() {
+    fallingActive = true;
+    // Drop a fresh celebratory wave of all 4 user photos from the top!
+    USER_PHOTOS.forEach((_, idx) => {
+      createFallingPhoto(idx, idx * 320, true);
+    });
+    spawnSparkles(window.innerWidth * 0.5, window.innerHeight * 0.16, 18);
+  }
+
+  function updateFallingPhotos(now) {
+    const dt = Math.min(0.05, (now - lastFallFrame) / 1000);
+    lastFallFrame = now;
+
+    if (fallingActive) {
+      const vh = window.innerHeight;
       const sec = now * 0.001;
-      const swayX = Math.sin(sec * 0.85 + item.slot.phase) * item.slot.floatAmpX * eased;
-      const swayY = Math.cos(sec * 1.05 + item.slot.phase) * item.slot.floatAmpY * eased;
-      const tilt = item.slot.rot + Math.sin(sec * 0.9 + item.slot.phase) * 3.2;
 
-      const x = originX + (targetX - originX) * eased + swayX;
-      const y = originY + (targetY - originY) * eased + swayY;
-      const scale = 0.28 + 0.72 * eased;
+      for (let i = fallingPhotos.length - 1; i >= 0; i--) {
+        const p = fallingPhotos[i];
+        if (now < p.delayUntil) {
+          p.el.style.opacity = "0";
+          continue;
+        }
 
-      item.el.style.opacity = String(Math.min(0.96, rawP * 1.35));
-      item.el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale}) rotate(${tilt}deg)`;
+        // Pause descent gently when hovering so the user can easily click to zoom!
+        if (!p.hovered) {
+          p.y += p.speedY * dt;
+        }
+
+        if (p.y > vh + 170) {
+          if (p.oneShot) {
+            p.el.remove();
+            fallingPhotos.splice(i, 1);
+            continue;
+          }
+          resetFallingPhotoToTop(p);
+        }
+
+        const x = p.baseX + Math.sin(sec * p.swaySpeed + p.swayPhase) * p.swayAmp;
+        const rot = p.baseRot + Math.cos(sec * p.swaySpeed * 0.9 + p.swayPhase) * p.rotAmp;
+
+        // Smooth fade in at top and soft fade out near bottom edge
+        const fadeIn = Math.min(1, Math.max(0, (p.y + 130) / 160));
+        const fadeOut = Math.min(1, Math.max(0, (vh + 110 - p.y) / 180));
+        const opacity = Math.min(0.95, fadeIn * fadeOut);
+
+        p.el.style.opacity = String(opacity);
+        p.el.style.transform = `translate3d(${x}px, ${p.y}px, 0) translate(-50%, -50%) scale(${p.scale}) rotate(${rot}deg)`;
+      }
     }
 
-    requestAnimationFrame(updateSkyPhotos);
+    requestAnimationFrame(updateFallingPhotos);
   }
 
   /* ========================================================================
-     4B. TWO CUTE PENGUINS (1 TALL + 1 SHORT) RUNNING AROUND THE TREE
-     True 3D elliptical orbit: passes behind tree (z-index 1) and across front (z-index 9)
+     5. TWO CUTE PENGUINS (1 TALL + 1 SHORT) RUNNING AROUND THE TREE
      ======================================================================== */
   const penguins = [
     {
       el: penguinTallEl,
-      angleOffset: 0.45,        // Tall penguin leads the playful chase
+      angleOffset: 0.45,
       waddleSpeed: 0.014,
       waddleTilt: 6.5,
       hopAmp: 5.5,
@@ -293,7 +363,7 @@
     },
     {
       el: penguinShortEl,
-      angleOffset: -0.08,       // Short chubby penguin scurries right behind!
+      angleOffset: -0.08,
       waddleSpeed: 0.0195,
       waddleTilt: 8.5,
       hopAmp: 6.5,
@@ -302,6 +372,8 @@
       lastPuffTime: 0,
     },
   ];
+
+  let penguinsVisible = false;
 
   function spawnPenguinPuff(x, y, facing) {
     const puff = document.createElement("span");
@@ -314,7 +386,7 @@
   }
 
   function spawnPenguinHearts(x, y) {
-    const icons = ["❤️", "💖", "❄️", "✨"];
+    const icons = ["❤️", "🌸", "💖", "✨"];
     for (let i = 0; i < 5; i++) {
       const h = document.createElement("span");
       h.className = "penguin-heart";
@@ -338,38 +410,30 @@
   });
 
   function updatePenguins(now) {
-    const wrapW = treeWrapper ? treeWrapper.clientWidth : 480;
-    const rx = Math.min(255, Math.max(132, wrapW * 0.45));
-    const ry = Math.min(30, Math.max(18, wrapW * 0.055));
-    const orbitSpeed = 0.00078; // Full cheerful lap around the tree every ~8 seconds
+    const wrapW = treeStageAnchor ? treeStageAnchor.clientWidth : 480;
+    const metrics = window.SakuraTree ? window.SakuraTree.getMetrics() : { treeRadius: 210 };
+    const rx = Math.min(wrapW * 0.44, Math.max(115, metrics.treeRadius * 1.12));
+    const ry = Math.min(34, Math.max(18, rx * 0.14));
+    const orbitSpeed = 0.00078;
 
     for (let i = 0; i < penguins.length; i++) {
       const pg = penguins[i];
       if (!pg.el) continue;
 
-      // Counter-clockwise orbit: runs left-to-right across the FRONT, right-to-left BEHIND the tree
       const angle = now * orbitSpeed + pg.angleOffset;
       const cosA = Math.cos(angle);
       const sinA = Math.sin(angle);
 
-      // x runs from -rx (left) to +rx (right); when sinA > 0 they are in front moving right!
       const x = -cosA * rx;
-      // Positive y moves downward closer to viewer; negative moves slightly up behind tree
-      const yBase = sinA * ry - 6;
-
-      // Horizontal velocity dx/dt = +sinA * rx * orbitSpeed -> facing right when sinA >= 0
+      const yBase = sinA * ry;
       const facing = sinA >= 0 ? 1 : -1;
-
-      // Perspective depth factor: 0 (far back) -> 1 (closest front)
       const depth = (sinA + 1) * 0.5;
-      const scale = 0.72 + depth * 0.34;
+      const scale = 0.7 + depth * 0.34;
 
-      // Cute playful running hop & waddle
       const stepPhase = now * pg.waddleSpeed + i * 2.1;
       const waddle = Math.sin(stepPhase) * pg.waddleTilt;
       const runBounce = -Math.abs(Math.sin(stepPhase)) * pg.hopAmp;
 
-      // Interactive excited click-jump physics
       if (pg.jumpHeight > 0 || pg.jumpVel > 0) {
         pg.jumpHeight += pg.jumpVel;
         pg.jumpVel -= 0.55;
@@ -379,15 +443,18 @@
         }
       }
 
-      // True front/back z-index sorting relative to .tree-canvas (z-index: 2) & .tree-base (z-index: 6)
-      const isInFront = sinA >= -0.06;
-      pg.el.style.zIndex = isInFront ? (i === 0 ? "9" : "10") : "1";
+      // True depth sorting: behind #particleCanvas (z-index 4) when sinA < 0, in front when sinA >= 0
+      const isInFront = sinA >= -0.05;
+      pg.el.style.zIndex = isInFront ? (i === 0 ? "9" : "10") : "2";
+      // Gently dim when running behind the glowing pink tree
+      pg.el.style.filter = isInFront
+        ? "drop-shadow(0 0 12px rgba(255, 175, 215, 0.36)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55))"
+        : "brightness(0.62) blur(0.4px)";
 
       const y = yBase + runBounce - pg.jumpHeight;
       pg.el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, 0) scale(${scale}) scaleX(${facing}) rotate(${waddle}deg)`;
 
-      // Occasional little snow puffs kicked up behind feet when running across the front snow
-      if (isInFront && !sceneEl.classList.contains("is-intro") && now - pg.lastPuffTime > 420 + i * 110) {
+      if (penguinsVisible && isInFront && now - pg.lastPuffTime > 440 + i * 110) {
         pg.lastPuffTime = now;
         const rect = pg.el.getBoundingClientRect();
         if (rect.width > 0) {
@@ -404,7 +471,7 @@
   }
 
   /* ========================================================================
-     5. DARK-EMERALD TYPEWRITER LETTER MODAL (matching video 8s-11s)
+     6. VELVET BLUSH-PLUM TYPEWRITER LETTER MODAL
      ======================================================================== */
   let typewriterTimer = null;
 
@@ -433,7 +500,7 @@
     }, 34);
   }
 
-  function closeLetterModal(bloomAfter = true) {
+  function closeLetterModal(dropAfter = true) {
     if (typewriterTimer) {
       clearInterval(typewriterTimer);
       typewriterTimer = null;
@@ -443,14 +510,13 @@
     letterModal.setAttribute("aria-hidden", "true");
     sceneEl.classList.remove("is-blurred");
 
-    if (bloomAfter) {
-      // Just like the TikTok video (11s -> 13s): photos bloom out around the tree after reading!
-      window.setTimeout(triggerPhotoBloom, 180);
+    if (dropAfter) {
+      window.setTimeout(triggerExtraPhotoDrop, 180);
     }
   }
 
   /* ========================================================================
-     6. FULL-SIZE PHOTO LIGHTBOX
+     7. FULL-SIZE PHOTO LIGHTBOX
      ======================================================================== */
   let currentLightboxIdx = 0;
 
@@ -475,9 +541,14 @@
   }
 
   /* ========================================================================
-     7. GREETING CUSTOMIZER MODAL
+     8. GREETING & RECIPIENT CUSTOMIZER MODAL
      ======================================================================== */
+  function syncHeroRecipient() {
+    heroRecipientEl.textContent = `To: ${currentGreeting.recipient}`;
+  }
+
   function openEditModal() {
+    inputRecipient.value = currentGreeting.recipient;
     inputTitle.value = currentGreeting.title;
     inputMessage.value = currentGreeting.message;
     sceneEl.classList.add("is-blurred");
@@ -492,15 +563,15 @@
   }
 
   /* ========================================================================
-     8. SPARKLE CLICK BURSTS
+     9. SPARKLE CLICK BURSTS
      ======================================================================== */
   function spawnSparkles(x, y, count = 12) {
-    const colors = ["#fff5c4", "#ffd97d", "#b8f7d4", "#ffc8dd", "#ffffff"];
+    const colors = ["#ffffff", "#ffe0f0", "#ff9ec7", "#f7c3da", "#ffd1e6"];
     for (let i = 0; i < count; i++) {
       const spark = document.createElement("span");
       spark.className = "click-spark";
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-      const dist = 28 + Math.random() * 58;
+      const dist = 28 + Math.random() * 60;
       spark.style.left = `${x}px`;
       spark.style.top = `${y}px`;
       spark.style.background = colors[i % colors.length];
@@ -512,7 +583,54 @@
   }
 
   /* ========================================================================
-     9. EVENT BINDINGS
+     10. ENTRANCE CHOREOGRAPHY ORCHESTRATION
+     ======================================================================== */
+  function startFullExperience(isReplay = false) {
+    // Hide post-intro UI cleanly during opening sequence
+    heroGreetingEl.classList.remove("is-visible");
+    giftTrigger.classList.remove("is-visible");
+    snowPrompt.classList.remove("is-visible");
+    penguinTallEl.classList.remove("is-visible");
+    penguinShortEl.classList.remove("is-visible");
+    penguinsVisible = false;
+    clearFallingPhotos();
+
+    syncHeroRecipient();
+    startCodeTyping();
+
+    const callbacks = {
+      onStart() {},
+      onVortex() {},
+      onTreeForm() {
+        // Small white-pink gift box reappears at the foot of the rising sakura tree!
+        giftTrigger.classList.add("is-visible");
+      },
+      onRibbon() {
+        // 2 cute penguins (tall + short) pop in and begin running around the glowing tree!
+        penguinsVisible = true;
+        penguinTallEl.classList.add("is-visible");
+        penguinShortEl.classList.add("is-visible");
+        snowPrompt.classList.add("is-visible");
+      },
+      onHeart() {
+        // Start gentle random shower of the user's 4 photos falling from high above!
+        startPhotoShower();
+      },
+      onComplete() {
+        // Reveal "Merry Christmas / To: ..." on the right just like the video!
+        heroGreetingEl.classList.add("is-visible");
+      },
+    };
+
+    if (isReplay) {
+      window.SakuraTree.start(callbacks);
+    } else {
+      window.SakuraTree.start(callbacks);
+    }
+  }
+
+  /* ========================================================================
+     11. EVENT BINDINGS
      ======================================================================== */
   function handleGiftOpen(e) {
     if (e && typeof e.clientX === "number") {
@@ -521,9 +639,9 @@
     openLetterModal();
   }
 
-  giftsTrigger.addEventListener("click", handleGiftOpen);
+  giftTrigger.addEventListener("click", handleGiftOpen);
+  treeClickZone.addEventListener("click", handleGiftOpen);
   snowPrompt.addEventListener("click", handleGiftOpen);
-  treeCanvas.addEventListener("click", handleGiftOpen);
 
   closeLetterBtn.addEventListener("click", () => closeLetterModal(true));
   letterActionBtn.addEventListener("click", () => closeLetterModal(true));
@@ -531,7 +649,6 @@
     if (e.target === letterModal) closeLetterModal(true);
   });
 
-  // Lightbox controls
   closeLightboxBtn.addEventListener("click", closeLightbox);
   prevPhotoBtn.addEventListener("click", () => {
     currentLightboxIdx = (currentLightboxIdx - 1 + USER_PHOTOS.length) % USER_PHOTOS.length;
@@ -545,7 +662,6 @@
     if (e.target === photoLightbox) closeLightbox();
   });
 
-  // Music toggle
   musicBtn.addEventListener("click", () => {
     const playing = window.ChristmasMusic.toggle();
     musicBtn.classList.toggle("is-playing", playing);
@@ -553,19 +669,12 @@
     musicBtnLabel.textContent = playing ? "Pause Music" : "Play Music";
   });
 
-  // Top-right mini controls
   replayIntroBtn.addEventListener("click", () => {
-    runEntranceSequence(true);
+    startFullExperience(true);
   });
 
-  toggleButterfliesBtn.addEventListener("click", () => {
-    const next = !window.ChristmasScene.getButterflies();
-    window.ChristmasScene.setButterflies(next);
-    toggleButterfliesBtn.classList.toggle("is-active", next);
-  });
-
-  bloomPhotosBtn.addEventListener("click", () => {
-    triggerPhotoBloom();
+  dropPhotosBtn.addEventListener("click", () => {
+    triggerExtraPhotoDrop();
   });
 
   editWishBtn.addEventListener("click", openEditModal);
@@ -575,21 +684,24 @@
   });
 
   resetWishBtn.addEventListener("click", () => {
+    inputRecipient.value = DEFAULT_GREETING.recipient;
     inputTitle.value = DEFAULT_GREETING.title;
     inputMessage.value = DEFAULT_GREETING.message;
   });
 
   editWishForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    const nextTitle = inputTitle.value.trim() || DEFAULT_GREETING.title;
-    const nextMsg = inputMessage.value.trim() || DEFAULT_GREETING.message;
-    currentGreeting = { title: nextTitle, message: nextMsg };
+    currentGreeting = {
+      recipient: inputRecipient.value.trim() || DEFAULT_GREETING.recipient,
+      title: inputTitle.value.trim() || DEFAULT_GREETING.title,
+      message: inputMessage.value.trim() || DEFAULT_GREETING.message,
+    };
     saveGreeting(currentGreeting);
+    syncHeroRecipient();
     closeEditModal();
     window.setTimeout(openLetterModal, 180);
   });
 
-  // Keyboard shortcuts (Esc / Left / Right)
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (photoLightbox.classList.contains("is-open")) closeLightbox();
@@ -607,97 +719,9 @@
   });
 
   /* ========================================================================
-     10. MAGICAL CHRISTMAS TREE ENTRANCE CHOREOGRAPHY & BOOTSTRAP
+     12. BOOTSTRAP
      ======================================================================== */
-  let introTimers = [];
-
-  function clearIntroTimers() {
-    introTimers.forEach((id) => clearTimeout(id));
-    introTimers = [];
-  }
-
-  function hideSkyPhotosForIntro() {
-    const farFuture = performance.now() + 999999;
-    skyPhotoState.forEach((item) => {
-      item.startTime = farFuture;
-      item.delayMs = 0;
-      item.el.style.opacity = "0";
-    });
-  }
-
-  function runEntranceSequence(isReplay = false) {
-    clearIntroTimers();
-
-    // Reset choreography classes on scene
-    sceneEl.classList.remove(
-      "intro-tree-lit",
-      "intro-base-shown",
-      "intro-bubbles-shown",
-      "intro-photos-shown"
-    );
-    sceneEl.classList.add("is-intro");
-
-    // Force reflow so replaying transitions restarts cleanly
-    void sceneEl.offsetWidth;
-
-    hideSkyPhotosForIntro();
-    if (isReplay && window.ChristmasScene && window.ChristmasScene.replayReveal) {
-      window.ChristmasScene.replayReveal();
-    }
-
-    // 1.5s: Emerald aura glows behind the rising tree
-    introTimers.push(
-      window.setTimeout(() => {
-        sceneEl.classList.add("intro-tree-lit");
-      }, 1500)
-    );
-
-    // 2.65s: Gifts, snowmen & bottom prompt spring onto the snow
-    introTimers.push(
-      window.setTimeout(() => {
-        sceneEl.classList.add("intro-base-shown");
-      }, 2650)
-    );
-
-    // 2.95s: Floating frosted wish bubbles appear around the lower tree
-    introTimers.push(
-      window.setTimeout(() => {
-        sceneEl.classList.add("intro-bubbles-shown");
-      }, 2950)
-    );
-
-    // 3.15s: 4 miniature photos pop onto the glowing tree branches
-    introTimers.push(
-      window.setTimeout(() => {
-        sceneEl.classList.add("intro-photos-shown");
-      }, 3150)
-    );
-
-    // 3.45s: All 4 user photos bloom gracefully outward into the starry sky!
-    introTimers.push(
-      window.setTimeout(() => {
-        triggerPhotoBloom();
-      }, 3450)
-    );
-
-    // 4.4s: Clean up intro override classes so normal hover & sway animations run freely
-    introTimers.push(
-      window.setTimeout(() => {
-        sceneEl.classList.remove(
-          "is-intro",
-          "intro-tree-lit",
-          "intro-base-shown",
-          "intro-bubbles-shown",
-          "intro-photos-shown"
-        );
-      }, 4400)
-    );
-  }
-
-  renderTreePhotos();
-  renderWishBubbles();
-  initSkyPhotos();
-  requestAnimationFrame(updateSkyPhotos);
+  requestAnimationFrame(updateFallingPhotos);
   requestAnimationFrame(updatePenguins);
-  runEntranceSequence(false);
+  startFullExperience(false);
 })();
