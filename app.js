@@ -175,22 +175,27 @@
   const fallingPhotos = [];
   let fallingActive = false;
   let lastFallFrame = performance.now();
+  let fallDeck = [];
+  let lastSpawnSide = 1; // Alternates -1 (left) and +1 (right) so photos never clump on one side
 
-  function pickRandomFallX(vw) {
-    // Pick random X across the screen, gently preferring left & right sides so the center tree shines clearly
-    const band = Math.random();
-    if (vw < 720) {
-      return band < 0.5
-        ? vw * (0.09 + Math.random() * 0.28)
-        : vw * (0.63 + Math.random() * 0.28);
+  function nextPhotoFromDeck() {
+    if (fallDeck.length === 0) {
+      fallDeck = USER_PHOTOS.map((_, idx) => idx).sort(() => Math.random() - 0.5);
     }
-    if (band < 0.44) {
-      return vw * (0.08 + Math.random() * 0.25); // Left sky
+    return fallDeck.pop();
+  }
+
+  function pickBalancedFallX(vw) {
+    lastSpawnSide *= -1; // Alternate left & right lanes for clean spacing
+    const isNarrow = vw < 720;
+    if (isNarrow) {
+      return lastSpawnSide < 0
+        ? vw * (0.11 + Math.random() * 0.24)
+        : vw * (0.65 + Math.random() * 0.24);
     }
-    if (band < 0.88) {
-      return vw * (0.67 + Math.random() * 0.25); // Right sky
-    }
-    return vw * (0.34 + Math.random() * 0.32); // Occasional dreamy drift across upper center
+    return lastSpawnSide < 0
+      ? vw * (0.09 + Math.random() * 0.24)
+      : vw * (0.67 + Math.random() * 0.24);
   }
 
   function createFallingPhoto(photoIdx, staggerDelayMs = 0, extraBurst = false) {
@@ -204,11 +209,28 @@
     el.setAttribute("aria-label", `Xem ảnh ${photoIdx + 1}`);
     el.innerHTML = `<img src="${photo.src}" alt="${photo.caption}" style="object-position: ${photo.pos || "center 22%"}" loading="eager" />`;
 
+    const item = {
+      el,
+      photoIdx,
+      baseX: pickBalancedFallX(vw),
+      y: -140,
+      speedY: 62 + Math.random() * 28, // Smooth, well-paced fall (px/sec)
+      swayAmp: 14 + Math.random() * 18,
+      swaySpeed: 0.72 + Math.random() * 0.65,
+      swayPhase: Math.random() * Math.PI * 2,
+      baseRot: (Math.random() - 0.5) * 20,
+      rotAmp: 3.5 + Math.random() * 4.5,
+      scale: 0.84 + Math.random() * 0.18,
+      delayUntil: performance.now() + staggerDelayMs,
+      oneShot: extraBurst,
+      hovered: false,
+    };
+
     const openThis = (e) => {
       e.stopPropagation();
       const rect = el.getBoundingClientRect();
       spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
-      openLightbox(photoIdx);
+      openLightbox(item.photoIdx);
     };
 
     el.addEventListener("click", openThis);
@@ -219,25 +241,6 @@
       }
     });
 
-    fallingPhotosLayer.appendChild(el);
-
-    const item = {
-      el,
-      photoIdx,
-      baseX: pickRandomFallX(vw),
-      y: -120 - Math.random() * 180,
-      speedY: 74 + Math.random() * 52, // Lively, smooth dreamy fall (px/sec)
-      swayAmp: 16 + Math.random() * 26,
-      swaySpeed: 0.8 + Math.random() * 0.8,
-      swayPhase: Math.random() * Math.PI * 2,
-      baseRot: (Math.random() - 0.5) * 26,
-      rotAmp: 4 + Math.random() * 6,
-      scale: 0.78 + Math.random() * 0.28,
-      delayUntil: performance.now() + staggerDelayMs,
-      oneShot: extraBurst,
-      hovered: false,
-    };
-
     el.addEventListener("mouseenter", () => {
       item.hovered = true;
     });
@@ -245,46 +248,58 @@
       item.hovered = false;
     });
 
+    fallingPhotosLayer.appendChild(el);
     fallingPhotos.push(item);
     return item;
   }
 
   function resetFallingPhotoToTop(item) {
     const vw = window.innerWidth;
-    item.baseX = pickRandomFallX(vw);
-    item.y = -115 - Math.random() * 130;
-    item.speedY = 74 + Math.random() * 52;
-    item.swayAmp = 16 + Math.random() * 26;
+    const nextIdx = nextPhotoFromDeck();
+    const photo = USER_PHOTOS[nextIdx];
+    item.photoIdx = nextIdx;
+    const img = item.el.querySelector("img");
+    if (img) {
+      img.src = photo.src;
+      img.alt = photo.caption;
+      img.style.objectPosition = photo.pos || "center 22%";
+    }
+    item.el.setAttribute("aria-label", `Xem ảnh ${nextIdx + 1}`);
+    item.baseX = pickBalancedFallX(vw);
+    item.y = -140 - Math.random() * 60;
+    item.speedY = 62 + Math.random() * 28;
+    item.swayAmp = 14 + Math.random() * 18;
     item.swayPhase = Math.random() * Math.PI * 2;
-    item.baseRot = (Math.random() - 0.5) * 26;
-    item.scale = 0.78 + Math.random() * 0.28;
+    item.baseRot = (Math.random() - 0.5) * 20;
+    item.scale = 0.84 + Math.random() * 0.18;
+    item.delayUntil = performance.now() + 250 + Math.random() * 650;
   }
 
   function startPhotoShower() {
     fallingActive = true;
     if (fallingPhotos.length > 0) return;
 
-    // 18 abundant falling cards cycling through all 12 user photos smoothly & randomly!
-    const order = [0, 4, 8, 1, 5, 9, 2, 6, 10, 3, 7, 11, 4, 9, 7, 0, 11, 5];
-    order.forEach((photoIdx, i) => {
-      createFallingPhoto(photoIdx, i * 440, false);
-    });
+    // Balanced steady stream: 6–7 photos staggered evenly every ~1.65s (alternating left/right), cycling all 12 photos!
+    const activeCount = window.innerWidth < 720 ? 5 : 7;
+    for (let i = 0; i < activeCount; i++) {
+      createFallingPhoto(nextPhotoFromDeck(), i * 1650, false);
+    }
   }
 
   function clearFallingPhotos() {
     fallingActive = false;
     fallingPhotos.forEach((p) => p.el.remove());
     fallingPhotos.length = 0;
+    fallDeck = [];
   }
 
   function triggerExtraPhotoDrop() {
     fallingActive = true;
-    // Drop a lush celebratory wave of 8 random photos from all 12 user photos!
-    const pool = USER_PHOTOS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 8);
-    pool.forEach((photoIdx, idx) => {
-      createFallingPhoto(photoIdx, idx * 190, true);
-    });
-    spawnSparkles(window.innerWidth * 0.5, window.innerHeight * 0.16, 18);
+    // Gently drop 3 well-spaced extra photos from the deck
+    for (let i = 0; i < 3; i++) {
+      createFallingPhoto(nextPhotoFromDeck(), i * 480, true);
+    }
+    spawnSparkles(window.innerWidth * 0.5, window.innerHeight * 0.16, 16);
   }
 
   function updateFallingPhotos(now) {
