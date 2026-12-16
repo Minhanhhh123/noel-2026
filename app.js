@@ -79,7 +79,7 @@
   ];
 
   const DEFAULT_GREETING = {
-    recipient: "Công Chúa",
+    recipient: "Chúc Em Giáng Sinh An Lành",
     title: "Chào Công Chúa",
     message:
       "Noel này chẳng ước gì cao sang, chỉ mong những mùa đông sau này, khi gió lạnh ùa về, người nắm chặt tay anh vẫn luôn là em. Chúc em một đêm Giáng sinh ngọt ngào như chính nụ cười của em vậy. Yêu em! ❤️",
@@ -87,7 +87,62 @@
 
   const STORAGE_KEY = "sakura_christmas_greeting_v2";
 
+  // UTF-8 safe base64url encoder/decoder so custom greetings travel inside the shared URL (?d=...)
+  function encodeGreetingParam(data) {
+    const json = JSON.stringify({
+      r: data.recipient,
+      t: data.title,
+      m: data.message,
+    });
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    bytes.forEach((b) => {
+      bin += String.fromCharCode(b);
+    });
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeGreetingParam(encoded) {
+    try {
+      let b64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      if (parsed && (parsed.r || parsed.t || parsed.m)) {
+        return {
+          recipient: parsed.r || DEFAULT_GREETING.recipient,
+          title: parsed.t || DEFAULT_GREETING.title,
+          message: parsed.m || DEFAULT_GREETING.message,
+        };
+      }
+    } catch (_) {
+      // ignore invalid URL payload
+    }
+    return null;
+  }
+
+  function buildShareableUrl(data) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("v");
+    url.searchParams.set("d", encodeGreetingParam(data));
+    return url.toString();
+  }
+
   function loadGreeting() {
+    // 1. Highest priority: shared greeting embedded directly in link (?d=...)
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const encoded = params.get("d");
+      if (encoded) {
+        const fromUrl = decodeGreetingParam(encoded);
+        if (fromUrl) return fromUrl;
+      }
+    } catch (_) {
+      // ignore URL errors
+    }
+
+    // 2. Next: locally saved custom greeting
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved && saved.title && saved.message) {
@@ -100,6 +155,8 @@
     } catch (_) {
       // ignore storage errors
     }
+
+    // 3. Built-in default
     return { ...DEFAULT_GREETING };
   }
 
@@ -167,6 +224,8 @@
   const inputTitle = document.getElementById("inputTitle");
   const inputMessage = document.getElementById("inputMessage");
   const resetWishBtn = document.getElementById("resetWishBtn");
+  const copyShareLinkBtn = document.getElementById("copyShareLinkBtn");
+  const copyShareStatus = document.getElementById("copyShareStatus");
 
   /* ========================================================================
      3. RANDOMLY FALLING USER PHOTOS FROM HIGH ABOVE
@@ -544,13 +603,14 @@
      8. GREETING & RECIPIENT CUSTOMIZER MODAL
      ======================================================================== */
   function syncHeroRecipient() {
-    heroRecipientEl.textContent = currentGreeting.recipient;
+    heroRecipientEl.textContent = currentGreeting.recipient.replace(/^\s*to:\s*/i, "");
   }
 
   function openEditModal() {
     inputRecipient.value = currentGreeting.recipient;
     inputTitle.value = currentGreeting.title;
     inputMessage.value = currentGreeting.message;
+    if (copyShareStatus) copyShareStatus.textContent = "";
     sceneEl.classList.add("is-blurred");
     editModal.classList.add("is-open");
     editModal.setAttribute("aria-hidden", "false");
@@ -857,15 +917,47 @@
     inputMessage.value = DEFAULT_GREETING.message;
   });
 
-  editWishForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    currentGreeting = {
-      recipient: inputRecipient.value.trim() || DEFAULT_GREETING.recipient,
+  function readFormGreeting() {
+    return {
+      recipient: inputRecipient.value.trim().replace(/^\s*to:\s*/i, "") || DEFAULT_GREETING.recipient,
       title: inputTitle.value.trim() || DEFAULT_GREETING.title,
       message: inputMessage.value.trim() || DEFAULT_GREETING.message,
     };
+  }
+
+  function applyAndSyncGreeting(data) {
+    currentGreeting = data;
     saveGreeting(currentGreeting);
     syncHeroRecipient();
+    try {
+      const shareUrl = buildShareableUrl(currentGreeting);
+      window.history.replaceState(null, "", shareUrl);
+    } catch (_) {
+      // ignore history errors on file://
+    }
+  }
+
+  if (copyShareLinkBtn) {
+    copyShareLinkBtn.addEventListener("click", async () => {
+      const data = readFormGreeting();
+      applyAndSyncGreeting(data);
+      const shareUrl = buildShareableUrl(data);
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        if (copyShareStatus) {
+          copyShareStatus.textContent = "Đã copy link kèm lời chúc mới! Gửi link này là người nhận xem được y hệt ✨";
+        }
+      } catch (_) {
+        if (copyShareStatus) {
+          copyShareStatus.textContent = "Đã cập nhật link trên thanh địa chỉ — bạn copy URL đó để gửi nhé ✨";
+        }
+      }
+    });
+  }
+
+  editWishForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    applyAndSyncGreeting(readFormGreeting());
     closeEditModal();
     window.setTimeout(openLetterModal, 180);
   });

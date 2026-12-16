@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261217c" />
 </head>
 <body class="is-locked">
   <!-- Full-viewport Velvet Plum-Black Christmas Stage -->
@@ -241,7 +241,7 @@
     <header id="heroGreeting" class="hero-greeting" aria-label="Lời chúc Giáng sinh">
       <h1 class="hero-script">Merry Christmas</h1>
       <div class="hero-sparkle" aria-hidden="true">✦</div>
-      <p id="heroRecipient" class="hero-recipient">Công Chúa</p>
+      <p id="heroRecipient" class="hero-recipient">Chúc Em Giáng Sinh An Lành</p>
     </header>
 
     <!-- Falling User Photos Layer (all 4 photos gently falling randomly from above) -->
@@ -413,8 +413,8 @@
       <h2 id="editModalTitle" class="letter-title">Tùy chỉnh lời chúc 🌸</h2>
       <form id="editWishForm" class="edit-form">
         <label class="edit-field">
-          <span>Tên người nhận (hiện bên phải cây thông)</span>
-          <input id="inputRecipient" type="text" maxlength="40" required />
+          <span>Dòng chữ dưới Merry Christmas</span>
+          <input id="inputRecipient" type="text" maxlength="60" required />
         </label>
         <label class="edit-field">
           <span>Tiêu đề thiệp</span>
@@ -426,14 +426,16 @@
         </label>
         <div class="edit-actions">
           <button id="resetWishBtn" type="button" class="edit-btn secondary">Mặc định</button>
-          <button type="submit" class="edit-btn primary">Lưu &amp; Xem thiệp ✨</button>
+          <button id="copyShareLinkBtn" type="button" class="edit-btn share">🔗 Copy link gửi</button>
+          <button type="submit" class="edit-btn primary">Lưu &amp; Xem ✨</button>
         </div>
+        <p id="copyShareStatus" class="copy-share-status" aria-live="polite"></p>
       </form>
     </div>
   </div>
 
-  <script src="music.js"></script>
-  <script src="tree.js"></script>
-  <script src="app.js"></script>
+  <script src="music.js?v=20261217c"></script>
+  <script src="tree.js?v=20261217c"></script>
+  <script src="app.js?v=20261217c"></script>
 </body>
 </html>
