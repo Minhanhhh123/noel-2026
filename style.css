@@ -908,7 +908,7 @@ body {
   .hero-greeting {
     right: auto;
     left: 50%;
-    top: 8.5%;
+    top: 4.5%;
     transform: translateX(-50%);
     width: 92vw;
   }

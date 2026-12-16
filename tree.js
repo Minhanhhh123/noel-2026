@@ -216,30 +216,30 @@
         : rand() * Math.PI * 2;
       const fillScale = isOutline ? 1.0 : Math.sqrt(rand()) * 0.92;
 
-      // Classic parametric heart curve
-      const hx = 16 * Math.pow(Math.sin(tParam), 3) * 0.0086 * fillScale;
+      // Classic parametric heart curve — compensated for treeRadius/treeHeight (0.36) aspect ratio so heart is plump 1:1!
+      const hx = 16 * Math.pow(Math.sin(tParam), 3) * 0.0118 * fillScale;
       const hy =
         (13 * Math.cos(tParam) -
           5 * Math.cos(2 * tParam) -
           2 * Math.cos(3 * tParam) -
           Math.cos(4 * tParam)) *
-        0.0086 *
+        0.0044 *
         fillScale;
       const hz = (rand() - 0.5) * (isOutline ? 0.018 : 0.045);
 
       // Starting halo ring coordinates (horizontal ring hovering above apex)
       const haloAng = (i / totalHeart) * Math.PI * 2;
-      const haloR = 0.16 + (isOutline ? 0 : (rand() - 0.5) * 0.04);
+      const haloR = 0.22 + (isOutline ? 0 : (rand() - 0.5) * 0.05);
 
       heartParticles.push({
         hx,
-        hy: hy + 0.03,
+        hy: hy + 0.018,
         hz,
         ringX: Math.cos(haloAng) * haloR,
-        ringY: 0.02 + (rand() - 0.5) * 0.015,
+        ringY: 0.012 + (rand() - 0.5) * 0.012,
         ringZ: Math.sin(haloAng) * haloR,
         isOutline,
-        size: isOutline ? 4.4 + rand() * 3.0 : 2.6 + rand() * 2.8,
+        size: isOutline ? 4.2 + rand() * 2.8 : 2.5 + rand() * 2.6,
         phase: rand() * Math.PI * 2,
         sprite: isOutline ? (rand() > 0.3 ? SPRITE_WHITE : SPRITE_PINK) : SPRITE_PINK,
       });
@@ -528,14 +528,14 @@
 
     const haloAppear = easeOutCubic(clamp01(progress / 0.32));
     const morphP = easeInOutCubic(clamp01((progress - 0.28) / 0.72));
-    const apexY = 1.075;
+    const apexY = 1.048;
     const pulse = 1 + 0.045 * Math.sin(t * 0.0036);
 
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
 
     // Soft ambient heart halo glow behind topper
-    const centerP = project3D(0, apexY + 0.025, 0, metrics, rotY);
+    const centerP = project3D(0, apexY + 0.016, 0, metrics, 0);
     const glowR = 54 * centerP.scale * haloAppear * pulse;
     const hg = ctx.createRadialGradient(centerP.sx, centerP.sy, 2, centerP.sx, centerP.sy, glowR);
     hg.addColorStop(0, `rgba(255, 235, 246, ${0.42 * morphP})`);
@@ -546,8 +546,8 @@
     ctx.arc(centerP.sx, centerP.sy, glowR, 0, Math.PI * 2);
     ctx.fill();
 
-    // Heart turns gently to face viewer slightly with subtle shimmer
-    const heartRot = rotY * 0.35;
+    // Heart gently sways face-on toward the viewer so it never turns flat edge-on!
+    const heartRot = Math.sin(t * 0.0012) * 0.24;
     for (let i = 0; i < heartParticles.length; i++) {
       const hp = heartParticles[i];
       const nx = (hp.ringX + (hp.hx - hp.ringX) * morphP) * pulse;
